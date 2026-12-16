@@ -24,6 +24,7 @@
 
 - 微信扫码登录；凭证保存在 `$DSH_HOME/weixin/openclaw-weixin/accounts`。
 - 每个微信用户对应一个稳定 DSH Session，重启后下一条消息恢复历史；只处理扫码绑定者本人（`ilink_user_id`）的消息。
+- 新建的微信会话自动命名为 `MOSS-<日期时间>`（如 `MOSS-2026-12-16-12:30:00`），恢复的旧会话保留原标题。
 - 文本交给 DSH Agent；图片在模型支持多模态时作为图片附件传入，否则给出本机路径；其他文件给出本机路径。
 - `botModel` 可固定微信使用的模型，未设置时跟随 DSH 当前默认模型；最终回答按 3500 字符分块发回。
 - 微信会话内提供 `weixin_send_file` 工具，可上传工作目录内的本地文件。
@@ -297,6 +298,7 @@ npm run build
 ```text
 src/index.ts                 DSH Host 插件入口、工具与登录页路由
 src/agent-bridge.ts          DSH Agent 生命周期、事件收集、入站内容组装
+src/session-title.ts         新建微信会话的标题生成（MOSS-<日期时间>）
 src/account-manager.ts       微信账号长轮询生命周期
 src/channel-runtime.ts       OpenClaw ChannelRuntime 兼容层
 src/login-manager.ts         QR 登录、PIN、凭证保存、登录页状态

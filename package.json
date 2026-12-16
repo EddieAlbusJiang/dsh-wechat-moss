@@ -35,7 +35,7 @@
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "tsc -p tsconfig.test.json && node --test --test-isolation=none .test-dist/tests/core.test.js .test-dist/tests/bridge.test.js .test-dist/tests/runtime.test.js .test-dist/tests/model.test.js .test-dist/tests/file-upload.test.js .test-dist/tests/commands.test.js .test-dist/tests/workspace.test.js .test-dist/tests/audit.test.js .test-dist/tests/power.test.js",
+    "test": "tsc -p tsconfig.test.json && node --test --test-isolation=none .test-dist/tests/core.test.js .test-dist/tests/bridge.test.js .test-dist/tests/runtime.test.js .test-dist/tests/model.test.js .test-dist/tests/file-upload.test.js .test-dist/tests/commands.test.js .test-dist/tests/workspace.test.js .test-dist/tests/audit.test.js .test-dist/tests/power.test.js .test-dist/tests/session-title.test.js",
     "login": "node dist/login-cli.js"
   },
   "devDependencies": {

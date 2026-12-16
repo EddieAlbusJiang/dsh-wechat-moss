@@ -60,6 +60,7 @@
 9. 工作区自动整理：为机器人 `workingDirectory` 创建/复用 DSH 工作区（默认标题为目录名，如 `WeChatBot`），启动时一次性迁移旧 `weixin-*` 会话（匹配 cwd 的进入 bot 工作区，其他进入其 cwd 对应的已有工作区），新建会话即时归属；已有归属和迁移后的手动移出保持不变。`organizeWorkspace`（默认 `true`）和 `workspaceTitle` 可配置，迁移标记保存在 `$DSH_HOME/weixin/bridge/workspace-migrations.json`。
 10. 审计目录：新增 `auditDirectory`（示例配置 `D:\WeChatBotAudit`），启动时创建 `dialogHistory`；`/export` 与 `/compact` 将导出文档同步到 `<auditDirectory>/dialogHistory`，与工作区 history 使用同一无冲突文件名。模型写入隔离依赖工作区外路径 + workspace-write/never；审计目录位于工作区内或权限过宽时插件在启动日志和命令回复中警告。审计同步失败时 `/export` 仍保留 history 并报告失败，`/compact` 中止压缩。
 11. 电源管理：新增 `powerManagement` 允许列表（`shutdown`、`reboot`、`hibernate`、`lock`），非空时给微信 Agent 注册 `power_management` 工具。工具只登记内存中的待确认请求；插件用代码生成确认提示替换最终回复，确认提示与确认结果同样以 `■ ` 开头。只有下一条用户消息为 `确认`/`yes` 才执行 `shutdown.exe /s|/r /t <秒>`、`shutdown.exe /h` 或 `rundll32.exe user32.dll,LockWorkStation`（休眠与锁屏忽略延时，始终立即）。`取消`/`no` 或其他内容都会取消，其他内容仍交给 Agent。请求按 Session 隔离、5 分钟过期、重载即失效；执行前先回复确认并留 300 ms 缓冲。
+12. 会话命名：新建的微信会话通过 Host 的 Session Controller 重命名为 `MOSS-<日期>-<时间>`（本地时间），同时钉住标题、避免被自动标题覆盖；恢复的旧会话保留原标题，重命名失败只记日志、不影响本轮对话。
 
 实现过程中发现并修复的上游兼容问题：
 

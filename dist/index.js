@@ -38512,6 +38512,17 @@ var SessionStore = class {
   }
 };
 
+// src/session-title.ts
+var WEIXIN_SESSION_TITLE_PREFIX = "MOSS";
+function pad2(value) {
+  return String(value).padStart(2, "0");
+}
+function weixinSessionTitle(now = /* @__PURE__ */ new Date()) {
+  const date = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+  const time = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+  return `${WEIXIN_SESSION_TITLE_PREFIX}-${date}-${time}`;
+}
+
 // src/workspace-organizer.ts
 import fs5 from "node:fs/promises";
 import path6 from "node:path";
@@ -39474,9 +39485,27 @@ ${text}` : text;
       this.log.info(`created DSH session ${sessionId}`);
     }
     if (created) {
+      await this.nameNewSession(sessionId);
       await this.workspaces.attachNewSession(sessionId);
     }
     return handle.agent;
+  }
+  /**
+   * Give a freshly created WeChat Session a recognizable timestamped title.
+   * Resumed Sessions keep the title they already have.
+   */
+  async nameNewSession(sessionId) {
+    const controller = this.ctx.get("sessionController");
+    if (typeof controller?.rename !== "function") return;
+    const title = weixinSessionTitle();
+    try {
+      await controller.rename({ sessionId, title });
+      this.log.info(`named WeChat session ${sessionId} as "${title}"`);
+    } catch (error) {
+      this.log.warn(
+        `could not name WeChat session ${sessionId}: ${errorMessage3(error)}`
+      );
+    }
   }
   agentOptions() {
     if (this.config.botModel) {

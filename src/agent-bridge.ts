@@ -36,6 +36,7 @@ import {
   type PowerToolResult,
 } from "./power-management.js";
 import { SessionStore, type PeerSession } from "./session-store.js";
+import { weixinSessionTitle } from "./session-title.js";
 import { WorkspaceOrganizer } from "./workspace-organizer.js";
 
 type AnyContext = any;
@@ -1013,9 +1014,28 @@ export class AgentBridge {
       this.log.info(`created DSH session ${sessionId}`);
     }
     if (created) {
+      await this.nameNewSession(sessionId);
       await this.workspaces.attachNewSession(sessionId);
     }
     return handle.agent;
+  }
+
+  /**
+   * Give a freshly created WeChat Session a recognizable timestamped title.
+   * Resumed Sessions keep the title they already have.
+   */
+  private async nameNewSession(sessionId: string): Promise<void> {
+    const controller = this.ctx.get("sessionController");
+    if (typeof controller?.rename !== "function") return;
+    const title = weixinSessionTitle();
+    try {
+      await controller.rename({ sessionId, title });
+      this.log.info(`named WeChat session ${sessionId} as "${title}"`);
+    } catch (error) {
+      this.log.warn(
+        `could not name WeChat session ${sessionId}: ${errorMessage(error)}`,
+      );
+    }
   }
 
   private agentOptions(): Record<string, unknown> {
