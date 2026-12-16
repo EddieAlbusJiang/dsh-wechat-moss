@@ -9,7 +9,12 @@ import {
   type AuditDestination,
 } from "./audit-directory.js";
 import type { ResolvedWeixinConfig } from "./config.js";
-import { parseBotCommand } from "./commands.js";
+import {
+  commandReply,
+  helpReply,
+  parseBotCommand,
+  unknownCommandReply,
+} from "./commands.js";
 import {
   createWeixinSendFileTool,
   validateUploadFile,
@@ -358,8 +363,12 @@ export class AgentBridge {
       record.sessionId,
       input.text,
     );
-    if (powerReply.status === "handled") return powerReply.message;
-    if (powerReply.status === "notice") powerNotice = powerReply.message;
+    // Power confirmation prompts and results are bridge-generated, so they use
+    // the same marker as command replies.
+    if (powerReply.status === "handled") return commandReply(powerReply.message);
+    if (powerReply.status === "notice") {
+      powerNotice = commandReply(powerReply.message);
+    }
     const respond = (text: string): string =>
       powerNotice ? `${powerNotice}\n\n${text}` : text;
 
@@ -368,7 +377,9 @@ export class AgentBridge {
       switch (command.kind) {
         case "export":
           return respond(
-            await this.handleExportCommand(input, record, command.filename),
+            commandReply(
+              await this.handleExportCommand(input, record, command.filename),
+            ),
           );
         case "clear": {
           record = await this.resetConversation(
@@ -377,8 +388,10 @@ export class AgentBridge {
             record.sessionId,
           );
           await this.prepareEmptyConversation(record);
-          return respond("已开启新对话，旧对话记录仍保留在 DSH 会话中。");
+          return respond(commandReply("已开启新对话，旧对话记录仍保留在 DSH 会话中。"));
         }
+        case "help":
+          return respond(commandReply(helpReply()));
         case "init": {
           record = await this.resetConversation(
             input.accountId,
@@ -387,16 +400,22 @@ export class AgentBridge {
           );
           if (!command.instruction) {
             await this.prepareEmptyConversation(record);
-            return respond("已开启新对话，旧对话记录仍保留在 DSH 会话中。");
+            return respond(commandReply("已开启新对话，旧对话记录仍保留在 DSH 会话中。"));
           }
           workingInput = { ...input, text: command.instruction };
           break;
         }
         case "compact":
           return respond(
-            await this.handleCompactCommand(input, record, command.instruction),
+            commandReply(
+              await this.handleCompactCommand(input, record, command.instruction),
+            ),
           );
       }
+    } else if (input.text.trim().startsWith("/")) {
+      // Every slash message is a command; unknown ones are answered here so
+      // they never reach the model.
+      return respond(commandReply(unknownCommandReply(input.text)));
     }
 
     const agent = await this.ensureAgent(record.sessionId, record.summary);
@@ -425,7 +444,7 @@ export class AgentBridge {
         this.log.info(
           `sending power confirmation prompt: action=${pendingPower.action} delay=${pendingPower.delaySeconds}s session=${record.sessionId}`,
         );
-        return respond(pendingPower.prompt);
+        return respond(commandReply(pendingPower.prompt));
       }
     }
     return respond(this.finalAnswer(outcome));

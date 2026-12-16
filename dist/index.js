@@ -37604,6 +37604,19 @@ function auditWarnings(destination, policy) {
 }
 
 // src/commands.ts
+var COMMAND_USAGE = [
+  "- /export [\u6587\u4EF6\u540D]\uFF1A\u5BFC\u51FA\u5F53\u524D\u5BF9\u8BDD\u5386\u53F2",
+  "- /compact [\u63D0\u793A\u8BCD]\uFF1A\u5BFC\u51FA\u5E76\u538B\u7F29\u4E0A\u4E0B\u6587\uFF0C\u5F00\u542F\u65B0\u5BF9\u8BDD",
+  "- /init [\u63D0\u793A\u8BCD]\uFF1A\u5F00\u542F\u65B0\u5BF9\u8BDD\uFF0C\u53EF\u9644\u521D\u59CB\u63D0\u793A\u8BCD",
+  "- /clear\uFF1A\u5F00\u542F\u4E00\u4E2A\u7A7A\u7684\u65B0\u5BF9\u8BDD",
+  "- /help\uFF1A\u5217\u51FA\u53EF\u7528\u6307\u4EE4",
+  "- /echo [\u5185\u5BB9]\uFF1A\u56DE\u663E\u5185\u5BB9\u5E76\u9644\u901A\u9053\u8017\u65F6",
+  "- /toggle-debug\uFF1A\u5F00\u5173\u5168\u94FE\u8DEF\u8017\u65F6\u7EDF\u8BA1"
+];
+var COMMAND_MARKER = "\u25A0";
+function commandReply(text) {
+  return `${COMMAND_MARKER} ${text}`;
+}
 function parseBotCommand(text) {
   const trimmed = text.trim();
   const match = /^\/([A-Za-z][A-Za-z0-9-]*)(?:\s+([\s\S]*))?$/.exec(trimmed);
@@ -37619,9 +37632,19 @@ function parseBotCommand(text) {
       return { kind: "init", ...rest ? { instruction: rest } : {} };
     case "clear":
       return rest ? void 0 : { kind: "clear" };
+    case "help":
+      return rest ? void 0 : { kind: "help" };
     default:
       return void 0;
   }
+}
+function unknownCommandReply(text) {
+  const token = text.trim().split(/\s+/)[0] ?? "";
+  const shown = token.length > 40 ? `${token.slice(0, 40)}\u2026` : token;
+  return `\u672A\u8BC6\u522B\u6216\u53C2\u6570\u4E0D\u6B63\u786E\u7684\u6307\u4EE4\uFF1A${shown}`;
+}
+function helpReply() {
+  return ["\u53EF\u7528\u6307\u4EE4\uFF1A", ...COMMAND_USAGE].join("\n");
 }
 
 // src/file-upload.ts
@@ -38902,8 +38925,10 @@ var AgentBridge = class {
       record.sessionId,
       input.text
     );
-    if (powerReply.status === "handled") return powerReply.message;
-    if (powerReply.status === "notice") powerNotice = powerReply.message;
+    if (powerReply.status === "handled") return commandReply(powerReply.message);
+    if (powerReply.status === "notice") {
+      powerNotice = commandReply(powerReply.message);
+    }
     const respond = (text) => powerNotice ? `${powerNotice}
 
 ${text}` : text;
@@ -38912,7 +38937,9 @@ ${text}` : text;
       switch (command.kind) {
         case "export":
           return respond(
-            await this.handleExportCommand(input, record, command.filename)
+            commandReply(
+              await this.handleExportCommand(input, record, command.filename)
+            )
           );
         case "clear": {
           record = await this.resetConversation(
@@ -38921,8 +38948,10 @@ ${text}` : text;
             record.sessionId
           );
           await this.prepareEmptyConversation(record);
-          return respond("\u5DF2\u5F00\u542F\u65B0\u5BF9\u8BDD\uFF0C\u65E7\u5BF9\u8BDD\u8BB0\u5F55\u4ECD\u4FDD\u7559\u5728 DSH \u4F1A\u8BDD\u4E2D\u3002");
+          return respond(commandReply("\u5DF2\u5F00\u542F\u65B0\u5BF9\u8BDD\uFF0C\u65E7\u5BF9\u8BDD\u8BB0\u5F55\u4ECD\u4FDD\u7559\u5728 DSH \u4F1A\u8BDD\u4E2D\u3002"));
         }
+        case "help":
+          return respond(commandReply(helpReply()));
         case "init": {
           record = await this.resetConversation(
             input.accountId,
@@ -38931,16 +38960,20 @@ ${text}` : text;
           );
           if (!command.instruction) {
             await this.prepareEmptyConversation(record);
-            return respond("\u5DF2\u5F00\u542F\u65B0\u5BF9\u8BDD\uFF0C\u65E7\u5BF9\u8BDD\u8BB0\u5F55\u4ECD\u4FDD\u7559\u5728 DSH \u4F1A\u8BDD\u4E2D\u3002");
+            return respond(commandReply("\u5DF2\u5F00\u542F\u65B0\u5BF9\u8BDD\uFF0C\u65E7\u5BF9\u8BDD\u8BB0\u5F55\u4ECD\u4FDD\u7559\u5728 DSH \u4F1A\u8BDD\u4E2D\u3002"));
           }
           workingInput = { ...input, text: command.instruction };
           break;
         }
         case "compact":
           return respond(
-            await this.handleCompactCommand(input, record, command.instruction)
+            commandReply(
+              await this.handleCompactCommand(input, record, command.instruction)
+            )
           );
       }
+    } else if (input.text.trim().startsWith("/")) {
+      return respond(commandReply(unknownCommandReply(input.text)));
     }
     const agent = await this.ensureAgent(record.sessionId, record.summary);
     this.applyExecutionConstraints(agent);
@@ -38962,7 +38995,7 @@ ${text}` : text;
         this.log.info(
           `sending power confirmation prompt: action=${pendingPower.action} delay=${pendingPower.delaySeconds}s session=${record.sessionId}`
         );
-        return respond(pendingPower.prompt);
+        return respond(commandReply(pendingPower.prompt));
       }
     }
     return respond(this.finalAnswer(outcome));
@@ -43938,6 +43971,7 @@ function preparedQuoteBodies(prepared) {
 }
 
 // src/vendor/openclaw-weixin/src/messaging/slash-commands.ts
+var COMMAND_MARKER2 = "\u25A0";
 async function sendReply(ctx, text) {
   const opts = {
     baseUrl: ctx.baseUrl,
@@ -43946,7 +43980,7 @@ async function sendReply(ctx, text) {
     accountId: ctx.accountId,
     abortSignal: ctx.abortSignal
   };
-  await sendMessageWeixin({ to: ctx.to, text, opts });
+  await sendMessageWeixin({ to: ctx.to, text: `${COMMAND_MARKER2} ${text}`, opts });
 }
 async function handleEcho(ctx, args, receivedAt, eventTimestamp) {
   const message = args.trim();

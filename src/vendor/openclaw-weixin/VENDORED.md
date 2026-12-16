@@ -13,6 +13,9 @@ The following local modifications are intentional and documented:
 - `src/messaging/error-notice.ts` disables OpenClaw's durable-delivery queue
   recovery, which does not exist in a DSH profile. Direct error notices still
   use the upstream sending path.
+- `src/messaging/slash-commands.ts` prefixes every slash-command reply with
+  `■ `, so command output is visually distinct from Agent replies. The marker
+  matches the one the bridge uses for its own commands.
 - `src/storage/inbound-journal.ts` skips directory fsync on Windows, where Node
   returns EPERM; the file itself is still fsynced before the atomic rename.
 - Every TypeScript source starts with `// @ts-nocheck`. The upstream sources

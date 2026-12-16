@@ -30,6 +30,12 @@ export interface SlashCommandContext {
   errLog: (msg: string) => void;
 }
 
+/**
+ * 指令回复统一前缀，便于和 AI 回复区分。
+ * 这是本项目相对上游的唯一命令输出格式改动，见 VENDORED.md。
+ */
+const COMMAND_MARKER = "■";
+
 /** 发送回复消息 */
 async function sendReply(ctx: SlashCommandContext, text: string): Promise<void> {
   const opts: WeixinApiOptions & { contextToken?: string; accountId?: string } = {
@@ -39,7 +45,7 @@ async function sendReply(ctx: SlashCommandContext, text: string): Promise<void> 
     accountId: ctx.accountId,
     abortSignal: ctx.abortSignal,
   };
-  await sendMessageWeixin({ to: ctx.to, text, opts });
+  await sendMessageWeixin({ to: ctx.to, text: `${COMMAND_MARKER} ${text}`, opts });
 }
 
 /** 处理 /echo 指令 */
