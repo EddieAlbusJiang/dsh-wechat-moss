@@ -38103,13 +38103,14 @@ function normalizeHistoryFilename(input, date = /* @__PURE__ */ new Date()) {
 // src/power-management.ts
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-var POWER_ACTIONS = ["shutdown", "reboot", "hibernate"];
+var POWER_ACTIONS = ["shutdown", "reboot", "hibernate", "lock"];
 var POWER_CONFIRMATION_TTL_MS = 5 * 60 * 1e3;
 var POWER_MAX_DELAY_SECONDS = 31536e4;
 var ACTION_LABELS = {
   shutdown: "\u5173\u673A",
   reboot: "\u91CD\u542F",
-  hibernate: "\u4F11\u7720"
+  hibernate: "\u4F11\u7720",
+  lock: "\u9501\u5C4F"
 };
 function errorMessage(error) {
   return error instanceof Error ? error.message : String(error);
@@ -38149,8 +38150,9 @@ function planPowerAction(allowedActions, actionInput, delayInput) {
     );
   }
   const requestedDelaySeconds = parseDelaySeconds(delayInput);
-  const ignoredDelay = action === "hibernate" && requestedDelaySeconds > 0;
-  const delaySeconds = action === "hibernate" ? 0 : requestedDelaySeconds;
+  const alwaysImmediate = action === "hibernate" || action === "lock";
+  const ignoredDelay = alwaysImmediate && requestedDelaySeconds > 0;
+  const delaySeconds = alwaysImmediate ? 0 : requestedDelaySeconds;
   const label = ACTION_LABELS[action];
   const timing = delaySeconds > 0 ? `\u786E\u8BA4\u540E ${delaySeconds} \u79D2\u6267\u884C` : "\u786E\u8BA4\u540E\u7ACB\u5373\u6267\u884C";
   const ttlMinutes = Math.max(1, Math.round(POWER_CONFIRMATION_TTL_MS / 6e4));
@@ -38158,11 +38160,11 @@ function planPowerAction(allowedActions, actionInput, delayInput) {
     "\u3010\u7535\u6E90\u64CD\u4F5C\u786E\u8BA4\u3011",
     `\u64CD\u4F5C\uFF1A${label}\uFF08${timing}\uFF09`
   ];
-  if (action !== "hibernate") {
+  if (action === "shutdown" || action === "reboot") {
     lines.push("\u6CE8\u610F\uFF1A\u5173\u673A/\u91CD\u542F\u4F1A\u5173\u95ED\u6B63\u5728\u8FD0\u884C\u7684\u7A0B\u5E8F\uFF0C\u672A\u4FDD\u5B58\u7684\u5DE5\u4F5C\u53EF\u80FD\u4E22\u5931\u3002");
   }
   if (ignoredDelay) {
-    lines.push("\u6CE8\u610F\uFF1A\u4F11\u7720\u4E0D\u652F\u6301\u5EF6\u65F6\uFF0C\u5C06\u7ACB\u5373\u6267\u884C\u3002");
+    lines.push(`\u6CE8\u610F\uFF1A${label}\u4E0D\u652F\u6301\u5EF6\u65F6\uFF0C\u5C06\u7ACB\u5373\u6267\u884C\u3002`);
   }
   lines.push(
     "\u8BF7\u56DE\u590D\u201C\u786E\u8BA4\u201D\u6216\u201Cyes\u201D\u6267\u884C\uFF1B\u56DE\u590D\u201C\u53D6\u6D88\u201D\u6216\u201Cno\u201D\u53D6\u6D88\u3002",
@@ -38293,6 +38295,11 @@ function powerCommand(plan) {
       };
     case "hibernate":
       return { executable: "shutdown.exe", args: ["/h"] };
+    case "lock":
+      return {
+        executable: "rundll32.exe",
+        args: ["user32.dll,LockWorkStation"]
+      };
   }
 }
 function powerAckMessage(plan) {
@@ -38356,12 +38363,13 @@ function createPowerManagementTool(options) {
   const actionList = allowedActions.join(", ");
   const delayNote = [
     allowedActions.includes("shutdown") || allowedActions.includes("reboot") ? "shutdown and reboot support delaySeconds through Windows shutdown.exe /t." : "",
-    allowedActions.includes("hibernate") ? "Hibernate is always immediate and ignores delaySeconds." : ""
+    allowedActions.includes("hibernate") ? "Hibernate is always immediate and ignores delaySeconds." : "",
+    allowedActions.includes("lock") ? "Lock locks the screen immediately and ignores delaySeconds." : ""
   ].filter(Boolean).join(" ");
   return {
     name: "power_management",
     host: "independent",
-    description: `Manage this Windows computer's power state. Allowed actions: ${actionList}. Use only when the user explicitly asks to shut down, reboot, or hibernate this computer. This tool never executes immediately: it registers a request, the bridge sends a confirmation prompt to the user, and the action runs only after the user replies "\u786E\u8BA4" or "yes". ` + delayNote,
+    description: `Manage this Windows computer's power state. Allowed actions: ${actionList}. Use only when the user explicitly asks to shut down, reboot, hibernate, or lock this computer. This tool never executes immediately: it registers a request, the bridge sends a confirmation prompt to the user, and the action runs only after the user replies "\u786E\u8BA4" or "yes". ` + delayNote,
     parameters: {
       type: "object",
       properties: {

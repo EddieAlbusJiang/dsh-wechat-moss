@@ -59,7 +59,7 @@
 8. 微信机器人控制指令：`/export` 导出 Markdown 历史；`/compact` 先导出再摘要并切换新会话；`/init` 切换新会话并可带初始提示词；`/clear` 无提示词重置；`/help` 列出全部可用指令。指令回复统一以 `■ ` 开头。旧 DSH 会话记录始终保留；`/clear` 和无提示词的 `/init` 会立即创建一个新的空 DSH 会话。会话映射持久化到 `$DSH_HOME/weixin/bridge/sessions.json`。此外 vendored 通道层自身内置 `/echo`（回显 + 通道耗时）和 `/toggle-debug`（开关全链路耗时统计）两个斜杠指令，在到达 bridge 之前处理，不进入 Agent，回复同样带 `■ ` 前缀（已在 VENDORED.md 记录为本地改动）。所有以 `/` 开头的消息都按指令处理：未知或参数不正确的指令只回复一行拒绝提示，不发送给模型。
 9. 工作区自动整理：为机器人 `workingDirectory` 创建/复用 DSH 工作区（默认标题为目录名，如 `WeChatBot`），启动时一次性迁移旧 `weixin-*` 会话（匹配 cwd 的进入 bot 工作区，其他进入其 cwd 对应的已有工作区），新建会话即时归属；已有归属和迁移后的手动移出保持不变。`organizeWorkspace`（默认 `true`）和 `workspaceTitle` 可配置，迁移标记保存在 `$DSH_HOME/weixin/bridge/workspace-migrations.json`。
 10. 审计目录：新增 `auditDirectory`（示例配置 `D:\WeChatBotAudit`），启动时创建 `dialogHistory`；`/export` 与 `/compact` 将导出文档同步到 `<auditDirectory>/dialogHistory`，与工作区 history 使用同一无冲突文件名。模型写入隔离依赖工作区外路径 + workspace-write/never；审计目录位于工作区内或权限过宽时插件在启动日志和命令回复中警告。审计同步失败时 `/export` 仍保留 history 并报告失败，`/compact` 中止压缩。
-11. 电源管理：新增 `powerManagement` 允许列表（`shutdown`、`reboot`、`hibernate`），非空时给微信 Agent 注册 `power_management` 工具。工具只登记内存中的待确认请求；插件用代码生成确认提示替换最终回复，确认提示与确认结果同样以 `■ ` 开头。只有下一条用户消息为 `确认`/`yes` 才执行 `shutdown.exe /s|/r /t <秒>` 或 `shutdown.exe /h`（休眠忽略延时，始终立即）。`取消`/`no` 或其他内容都会取消，其他内容仍交给 Agent。请求按 Session 隔离、5 分钟过期、重载即失效；执行前先回复确认并留 300 ms 缓冲。
+11. 电源管理：新增 `powerManagement` 允许列表（`shutdown`、`reboot`、`hibernate`、`lock`），非空时给微信 Agent 注册 `power_management` 工具。工具只登记内存中的待确认请求；插件用代码生成确认提示替换最终回复，确认提示与确认结果同样以 `■ ` 开头。只有下一条用户消息为 `确认`/`yes` 才执行 `shutdown.exe /s|/r /t <秒>`、`shutdown.exe /h` 或 `rundll32.exe user32.dll,LockWorkStation`（休眠与锁屏忽略延时，始终立即）。`取消`/`no` 或其他内容都会取消，其他内容仍交给 Agent。请求按 Session 隔离、5 分钟过期、重载即失效；执行前先回复确认并留 300 ms 缓冲。
 
 实现过程中发现并修复的上游兼容问题：
 

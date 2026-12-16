@@ -93,6 +93,7 @@ CLI 依次输出：
       - shutdown
       - reboot
       - hibernate
+      - lock
     fileUploadRoots:
       - 'D:\Projects'
       - 'D:\Documents'
@@ -111,7 +112,7 @@ CLI 依次输出：
 | `organizeWorkspace` | `true` | 为机器人工作目录创建/复用 DSH 工作区并归属微信会话 |
 | `workspaceTitle` | 工作目录最后一段（如 `WeChatBot`） | 新建工作区的显示标题；已存在时复用原标题 |
 | `auditDirectory` | 未设置（不同步） | 审计目录，导出同步到 `<auditDirectory>/dialogHistory`；相对路径按工作目录解析，目录由插件创建 |
-| `powerManagement` | `[]`（禁用） | 允许的电源动作 `shutdown`、`reboot`、`hibernate`；为空时不注册 `power_management` 工具 |
+| `powerManagement` | `[]`（禁用） | 允许的电源动作 `shutdown`、`reboot`、`hibernate`、`lock`；为空时不注册 `power_management` 工具 |
 | `permissionPreset` | `workspace-write` | 权限 preset，受 DSH sandbox 约束 |
 | `approvalPolicy` | `never` | 微信没有 DSH 审批 UI，默认拒绝需审批的操作 |
 | `toolsDeny` | `ask_user_question`, `plugin_manager` | 禁止微信 Agent 调用的工具 |
@@ -155,6 +156,7 @@ powerManagement:
   - shutdown
   - reboot
   - hibernate
+  - lock
 ```
 
 | 动作 | 实际命令 | 延时 |
@@ -162,8 +164,9 @@ powerManagement:
 | `shutdown` | `shutdown.exe /s /t <秒>` | 支持，`delaySeconds` 默认 0（立即） |
 | `reboot` | `shutdown.exe /r /t <秒>` | 支持，`delaySeconds` 默认 0（立即） |
 | `hibernate` | `shutdown.exe /h` | 不支持；总是立即执行，传入的延时被忽略并说明 |
+| `lock` | `rundll32.exe user32.dll,LockWorkStation` | 不支持；总是立即执行，传入的延时被忽略并说明 |
 
-不支持睡眠（sleep），也不支持 `shutdown /a` 取消已排期的关机。
+锁屏不关闭任何程序，解锁后原样继续。不支持睡眠（sleep），也不支持 `shutdown /a` 取消已排期的关机。
 
 ### 确认机制
 

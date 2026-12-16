@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 
 import type { BridgeLogger } from "./log.js";
 
-export const POWER_ACTIONS = ["shutdown", "reboot", "hibernate"] as const;
+export const POWER_ACTIONS = ["shutdown", "reboot", "hibernate", "lock"] as const;
 export type PowerAction = (typeof POWER_ACTIONS)[number];
 
 export const POWER_CONFIRMATION_TTL_MS = 5 * 60 * 1000;
@@ -13,6 +13,7 @@ const ACTION_LABELS: Record<PowerAction, string> = {
   shutdown: "关机",
   reboot: "重启",
   hibernate: "休眠",
+  lock: "锁屏",
 };
 
 export interface PowerPlan {
@@ -105,9 +106,10 @@ export function planPowerAction(
     );
   }
   const requestedDelaySeconds = parseDelaySeconds(delayInput);
-  const ignoredDelay =
-    action === "hibernate" && requestedDelaySeconds > 0;
-  const delaySeconds = action === "hibernate" ? 0 : requestedDelaySeconds;
+  // Hibernate and lock are always immediate; a requested delay is ignored.
+  const alwaysImmediate = action === "hibernate" || action === "lock";
+  const ignoredDelay = alwaysImmediate && requestedDelaySeconds > 0;
+  const delaySeconds = alwaysImmediate ? 0 : requestedDelaySeconds;
   const label = ACTION_LABELS[action];
   const timing =
     delaySeconds > 0
@@ -118,11 +120,11 @@ export function planPowerAction(
     "【电源操作确认】",
     `操作：${label}（${timing}）`,
   ];
-  if (action !== "hibernate") {
+  if (action === "shutdown" || action === "reboot") {
     lines.push("注意：关机/重启会关闭正在运行的程序，未保存的工作可能丢失。");
   }
   if (ignoredDelay) {
-    lines.push("注意：休眠不支持延时，将立即执行。");
+    lines.push(`注意：${label}不支持延时，将立即执行。`);
   }
   lines.push(
     "请回复“确认”或“yes”执行；回复“取消”或“no”取消。",
@@ -280,6 +282,11 @@ export function powerCommand(plan: Pick<PowerPlan, "action" | "delaySeconds">): 
       };
     case "hibernate":
       return { executable: "shutdown.exe", args: ["/h"] };
+    case "lock":
+      return {
+        executable: "rundll32.exe",
+        args: ["user32.dll,LockWorkStation"],
+      };
   }
 }
 
@@ -379,6 +386,9 @@ export function createPowerManagementTool(
     allowedActions.includes("hibernate")
       ? "Hibernate is always immediate and ignores delaySeconds."
       : "",
+    allowedActions.includes("lock")
+      ? "Lock locks the screen immediately and ignores delaySeconds."
+      : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -387,7 +397,7 @@ export function createPowerManagementTool(
     host: "independent",
     description:
       `Manage this Windows computer's power state. Allowed actions: ${actionList}. ` +
-      "Use only when the user explicitly asks to shut down, reboot, or hibernate this computer. " +
+      "Use only when the user explicitly asks to shut down, reboot, hibernate, or lock this computer. " +
       "This tool never executes immediately: it registers a request, the bridge sends a confirmation prompt to the user, " +
       "and the action runs only after the user replies \"确认\" or \"yes\". " +
       delayNote,
