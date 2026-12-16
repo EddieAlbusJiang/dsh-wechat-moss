@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">WeChat Clawbot bridge</title>
+  <desc id="desc">Two overlapping chat bubbles joined by a connector dot.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#134e4a"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#bg)"/>
+  <path d="M64 78c0-16.6 15.5-30 34.5-30h62C179.5 48 195 61.4 195 78v37c0 16.6-15.5 30-34.5 30H132l-31 25v-25h-2.5C79.5 145 64 131.6 64 115V78Z" fill="url(#green)"/>
+  <circle cx="98" cy="95" r="8" fill="#ecfdf5"/>
+  <circle cx="130" cy="95" r="8" fill="#ecfdf5"/>
+  <circle cx="162" cy="95" r="8" fill="#ecfdf5"/>
+  <path d="M54 128c0-11 10-20 23-20h4c0 20.8 16.2 38 37 42l-14 13H80c-14.4 0-26-10.1-26-23v-12Z" fill="#0f172a" opacity=".55"/>
+  <path d="M98 162c0-9.4 8.6-17 19.5-17h55C183.4 145 192 152.6 192 162v17c0 9.4-8.6 17-19.5 17H152l-20 16v-16h-14.5c-10.9 0-19.5-7.6-19.5-17v-17Z" fill="#ecfdf5"/>
+  <circle cx="124" cy="172" r="6" fill="#0f766e"/>
+  <circle cx="148" cy="172" r="6" fill="#0f766e"/>
+  <circle cx="172" cy="172" r="6" fill="#0f766e"/>
+  <circle cx="128" cy="128" r="10" fill="#5eead4" stroke="#0f172a" stroke-width="5"/>
+</svg>

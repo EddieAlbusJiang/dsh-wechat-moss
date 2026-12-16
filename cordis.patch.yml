@@ -1,0 +1,23 @@
+# The DSH profile layer. The plugin resolves its WeChat credentials from
+# $DSH_HOME/weixin/openclaw-weixin/accounts, so no token belongs in this file.
+- insert:
+    - id: dsh-wechat-moss
+      name: 'dsh-wechat-moss'
+      config:
+        workingDirectory: 'D:\WeChatBot'
+        botModel:
+          provider: deepseek
+          model: deepseek-flash
+        reasoningEffort: low
+        auditDirectory: 'D:\WeChatBotAudit'
+        powerManagement:
+          - shutdown
+          - reboot
+          - hibernate
+        fileUploadRoots:
+          - 'D:\Projects'
+          - 'D:\Documents'
+        permissionPreset: workspace-write
+        approvalPolicy: never
+        errorNotices: true
+        replyProgressMessages: true

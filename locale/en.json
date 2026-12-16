@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "WeChat Clawbot bridge",
+    "description": "Connect this DSH instance to WeChat Clawbot and let each chat be handled by a persistent DSH agent.",
+    "detail": "docs/DETAIL.md"
+  }
+}

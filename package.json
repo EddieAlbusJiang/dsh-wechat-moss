@@ -1,0 +1,49 @@
+{
+  "name": "dsh-wechat-moss",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Connect a running DeepSeek Harness instance to WeChat Clawbot.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13.0",
+    "dsh": ">=0.3.0-rc.2 <0.4.0"
+  },
+  "bin": {
+    "dsh-weixin-login": "./dist/login-cli.js"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./login-cli": "./dist/login-cli.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "dist",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test --test-isolation=none .test-dist/tests/core.test.js .test-dist/tests/bridge.test.js .test-dist/tests/runtime.test.js .test-dist/tests/model.test.js .test-dist/tests/file-upload.test.js .test-dist/tests/commands.test.js .test-dist/tests/workspace.test.js .test-dist/tests/audit.test.js .test-dist/tests/power.test.js",
+    "login": "node dist/login-cli.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "qrcode": "^1.5.4",
+    "qrcode-terminal": "^0.12.0",
+    "undici": "^8.10.0",
+    "typescript": "^5.8.0"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "微信 Clawbot 桥接",
+    "description": "将当前 DSH 接入微信 Clawbot，让每条微信会话由持久的 DSH Agent 处理。",
+    "detail": "docs/DETAIL.md"
+  }
+}
