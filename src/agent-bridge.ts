@@ -1017,7 +1017,33 @@ export class AgentBridge {
       await this.nameNewSession(sessionId);
       await this.workspaces.attachNewSession(sessionId);
     }
+    if (this.config.agentTeam) await this.enableAgentTeam(handle.agent);
     return handle.agent;
+  }
+
+  /**
+   * Opt the bot Session into Agent Teams when `agentTeam` is enabled: the
+   * WeChat Agent becomes a Team root, so it can delegate through the
+   * `subagent` tools and use the shared task board. The selection is stored on
+   * the root Session and therefore survives a reload once accepted.
+   */
+  private async enableAgentTeam(agent: any): Promise<void> {
+    const teams = this.ctx.get("agentTeams");
+    const sessionId = agent?.session?.id;
+    if (typeof teams?.setEnabled !== "function") {
+      this.log.warn(
+        `agentTeam is enabled but this DSH has no Agent Teams service; session ${sessionId} keeps Team mode off`,
+      );
+      return;
+    }
+    try {
+      await teams.setEnabled(agent, true);
+      this.log.info(`enabled Agent Teams for WeChat session ${sessionId}`);
+    } catch (error) {
+      this.log.warn(
+        `could not enable Agent Teams for WeChat session ${sessionId}: ${errorMessage(error)}`,
+      );
+    }
   }
 
   /**

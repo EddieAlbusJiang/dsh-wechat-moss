@@ -128,6 +128,7 @@ export function apply(ctx: AnyContext, rawConfig: unknown): void {
       `fileUploadRoots=${config.fileUploadRoots.join(", ") || "(working directory only)"}, ` +
       `auditDirectory=${config.auditDirectory ?? "(disabled)"}, ` +
       `powerManagement=${config.powerManagement.join(", ") || "(disabled)"}, ` +
+      `agentTeam=${config.agentTeam}, ` +
       `reasoningEffort=${config.reasoningEffort ?? "off"}, ` +
       `model=${config.botModel ? `${config.botModel.provider}/${config.botModel.model}` : config.followDefaultModel ? "follow DSH default" : "session model"}`,
   );

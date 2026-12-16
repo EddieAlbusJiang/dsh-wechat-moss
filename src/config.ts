@@ -23,6 +23,12 @@ export interface WeixinPluginConfig {
   approvalPolicy?: "ask" | "never";
   /** Tool names denied to WeChat sessions. */
   toolsDeny?: string[];
+  /**
+   * Opt WeChat sessions into Agent Teams: the bot's Agent becomes a Team root
+   * and may delegate to subagents through the `subagent` tools and the shared
+   * task board. Defaults to false.
+   */
+  agentTeam?: boolean;
   /** Send a short failure notice to WeChat when processing fails. */
   errorNotices?: boolean;
   /** Ask DSH to stream progress messages while tools run. */
@@ -84,6 +90,7 @@ export interface ResolvedWeixinConfig {
   permissionPreset: string;
   approvalPolicy: "ask" | "never";
   toolsDeny: string[];
+  agentTeam: boolean;
   errorNotices: boolean;
   replyProgressMessages: boolean;
   botModel?: BotModelConfig;
@@ -184,6 +191,7 @@ export function resolveConfig(raw: unknown): ResolvedWeixinConfig {
     permissionPreset: string("permissionPreset") ?? "workspace-write",
     approvalPolicy: input.approvalPolicy === "ask" ? "ask" : "never",
     toolsDeny,
+    agentTeam: bool("agentTeam", false),
     errorNotices: bool("errorNotices", true),
     replyProgressMessages: bool("replyProgressMessages", true),
     ...(botModel ? { botModel } : {}),

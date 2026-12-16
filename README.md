@@ -27,6 +27,7 @@
 - 新建的微信会话自动命名为 `MOSS-<日期时间>`（如 `MOSS-2026-12-16-12:30:00`），恢复的旧会话保留原标题。
 - 文本交给 DSH Agent；图片在模型支持多模态时作为图片附件传入，否则给出本机路径；其他文件给出本机路径。
 - `botModel` 可固定微信使用的模型，未设置时跟随 DSH 当前默认模型；最终回答按 3500 字符分块发回。
+- 可选 `agentTeam`：开启后微信 Agent 进入 Agent Teams 模式，可挂子代理协作，默认关闭。
 - 微信会话内提供 `weixin_send_file` 工具，可上传工作目录内的本地文件。
 - Bot 指令 `/export`、`/compact`、`/init`、`/clear`、`/help`；通道层另内置 `/echo`、`/toggle-debug`（见「Bot 指令」）。
 - DSH 内提供 `weixin_login`、`weixin_status` 工具和受登录保护的 `/weixin/login` 页面；另有独立 CLI `dsh-weixin-login`。
@@ -101,6 +102,7 @@ CLI 依次输出：
     permissionPreset: workspace-write
     approvalPolicy: never
     toolsDeny: [ask_user_question, plugin_manager]
+    agentTeam: false
     errorNotices: true
 ```
 
@@ -117,6 +119,7 @@ CLI 依次输出：
 | `permissionPreset` | `workspace-write` | 权限 preset，受 DSH sandbox 约束 |
 | `approvalPolicy` | `never` | 微信没有 DSH 审批 UI，默认拒绝需审批的操作 |
 | `toolsDeny` | `ask_user_question`, `plugin_manager` | 禁止微信 Agent 调用的工具 |
+| `agentTeam` | `false` | 允许微信 Agent 开启 Agent Teams（智能体团队协作）：可作为 Team 根会话挂子代理（`subagent`/`subagent_fork`）并使用共享任务板 |
 | `followDefaultModel` | `true` | 未设置 `botModel` 时每个微信轮次跟随 DSH 当前默认模型；`false` 则保留会话创建时的模型 |
 | `fileUploadRoots` | `[]` | 除工作目录外额外允许上传的目录；相对路径相对工作目录解析 |
 | `fileUploadMaxBytes` | `104857600`（100 MiB） | 单个上传文件的最大字节数 |

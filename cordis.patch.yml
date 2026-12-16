@@ -19,5 +19,6 @@
           - 'D:\Documents'
         permissionPreset: workspace-write
         approvalPolicy: never
+        agentTeam: false
         errorNotices: true
         replyProgressMessages: true

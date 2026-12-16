@@ -39488,7 +39488,32 @@ ${text}` : text;
       await this.nameNewSession(sessionId);
       await this.workspaces.attachNewSession(sessionId);
     }
+    if (this.config.agentTeam) await this.enableAgentTeam(handle.agent);
     return handle.agent;
+  }
+  /**
+   * Opt the bot Session into Agent Teams when `agentTeam` is enabled: the
+   * WeChat Agent becomes a Team root, so it can delegate through the
+   * `subagent` tools and use the shared task board. The selection is stored on
+   * the root Session and therefore survives a reload once accepted.
+   */
+  async enableAgentTeam(agent) {
+    const teams = this.ctx.get("agentTeams");
+    const sessionId = agent?.session?.id;
+    if (typeof teams?.setEnabled !== "function") {
+      this.log.warn(
+        `agentTeam is enabled but this DSH has no Agent Teams service; session ${sessionId} keeps Team mode off`
+      );
+      return;
+    }
+    try {
+      await teams.setEnabled(agent, true);
+      this.log.info(`enabled Agent Teams for WeChat session ${sessionId}`);
+    } catch (error) {
+      this.log.warn(
+        `could not enable Agent Teams for WeChat session ${sessionId}: ${errorMessage3(error)}`
+      );
+    }
   }
   /**
    * Give a freshly created WeChat Session a recognizable timestamped title.
@@ -39914,6 +39939,7 @@ function resolveConfig(raw) {
     permissionPreset: string("permissionPreset") ?? "workspace-write",
     approvalPolicy: input.approvalPolicy === "ask" ? "ask" : "never",
     toolsDeny,
+    agentTeam: bool("agentTeam", false),
     errorNotices: bool("errorNotices", true),
     replyProgressMessages: bool("replyProgressMessages", true),
     ...botModel ? { botModel } : {},
@@ -46730,7 +46756,7 @@ function apply(ctx, rawConfig) {
   const stateDir = process.env.DSH_WEIXIN_STATE_DIR?.trim() || resolveStateDir();
   const log = makeLogger(ctx.logger, path25.join(stateDir, "logs", "bridge.log"));
   log.info(
-    `WeChat bridge config: workingDirectory=${config.workingDirectory ?? "(DSH default)"}, fileUploadRoots=${config.fileUploadRoots.join(", ") || "(working directory only)"}, auditDirectory=${config.auditDirectory ?? "(disabled)"}, powerManagement=${config.powerManagement.join(", ") || "(disabled)"}, reasoningEffort=${config.reasoningEffort ?? "off"}, model=${config.botModel ? `${config.botModel.provider}/${config.botModel.model}` : config.followDefaultModel ? "follow DSH default" : "session model"}`
+    `WeChat bridge config: workingDirectory=${config.workingDirectory ?? "(DSH default)"}, fileUploadRoots=${config.fileUploadRoots.join(", ") || "(working directory only)"}, auditDirectory=${config.auditDirectory ?? "(disabled)"}, powerManagement=${config.powerManagement.join(", ") || "(disabled)"}, agentTeam=${config.agentTeam}, reasoningEffort=${config.reasoningEffort ?? "off"}, model=${config.botModel ? `${config.botModel.provider}/${config.botModel.model}` : config.followDefaultModel ? "follow DSH default" : "session model"}`
   );
   const bridge = new AgentBridge(ctx, config, log, stateDir);
   const accounts = new AccountManager(ctx, config, bridge, log, stateDir);
