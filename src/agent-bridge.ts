@@ -26,6 +26,7 @@ import {
   renderHistoryMarkdown,
   type HistoryTurn,
 } from "./history-export.js";
+import { composeInitMessage, loadInitPrompt } from "./init-prompt.js";
 import type { BridgeLogger } from "./log.js";
 import {
   PowerConfirmationManager,
@@ -399,11 +400,13 @@ export class AgentBridge {
             input.userId,
             record.sessionId,
           );
-          if (!command.instruction) {
+          const initPrompt = await loadInitPrompt(this.config.initPromptFile, this.log);
+          const text = composeInitMessage(initPrompt, command.instruction);
+          if (!text) {
             await this.prepareEmptyConversation(record);
             return respond(commandReply("已开启新对话，旧对话记录仍保留在 DSH 会话中。"));
           }
-          workingInput = { ...input, text: command.instruction };
+          workingInput = { ...input, text };
           break;
         }
         case "compact":
@@ -843,9 +846,10 @@ export class AgentBridge {
   }
 
   /**
-   * Materialize a fresh, empty DSH Session for `/clear` and `/init` (without an
-   * instruction), matching `/init <instruction>` which creates its Session
-   * during the first turn. The previous Session is left untouched in DSH.
+   * Materialize a fresh, empty DSH Session for `/clear` and for `/init` when no
+   * initial prompt or instruction is available, matching `/init` which creates
+   * its Session during the warm-up turn. The previous Session is left untouched
+   * in DSH.
    */
   private async prepareEmptyConversation(record: PeerSession): Promise<void> {
     try {

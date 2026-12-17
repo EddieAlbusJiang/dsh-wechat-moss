@@ -129,6 +129,7 @@ export function apply(ctx: AnyContext, rawConfig: unknown): void {
       `auditDirectory=${config.auditDirectory ?? "(disabled)"}, ` +
       `powerManagement=${config.powerManagement.join(", ") || "(disabled)"}, ` +
       `agentTeam=${config.agentTeam}, ` +
+      `initPromptFile=${config.initPromptFile ?? "(disabled)"}, ` +
       `reasoningEffort=${config.reasoningEffort ?? "off"}, ` +
       `model=${config.botModel ? `${config.botModel.provider}/${config.botModel.model}` : config.followDefaultModel ? "follow DSH default" : "session model"}`,
   );

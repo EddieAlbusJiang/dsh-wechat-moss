@@ -62,6 +62,7 @@
 11. 电源管理：新增 `powerManagement` 允许列表（`shutdown`、`reboot`、`hibernate`、`lock`），非空时给微信 Agent 注册 `power_management` 工具。工具只登记内存中的待确认请求；插件用代码生成确认提示替换最终回复，确认提示与确认结果同样以 `■ ` 开头。只有下一条用户消息为 `确认`/`yes` 才执行 `shutdown.exe /s|/r /t <秒>`、`shutdown.exe /h` 或 `rundll32.exe user32.dll,LockWorkStation`（休眠与锁屏忽略延时，始终立即）。`取消`/`no` 或其他内容都会取消，其他内容仍交给 Agent。请求按 Session 隔离、5 分钟过期、重载即失效；执行前先回复确认并留 300 ms 缓冲。
 12. 会话命名：新建的微信会话通过 Host 的 Session Controller 重命名为 `MOSS-<日期>-<时间>`（本地时间），同时钉住标题、避免被自动标题覆盖；恢复的旧会话保留原标题，重命名失败只记日志、不影响本轮对话。
 13. 智能体团队协作：新增 `agentTeam` 配置（默认 `false`）。开启后 bridge 在创建/恢复微信 Agent 时调用 Host 的 Team 服务把会话置为 Team 模式，机器人可作为 Team 根会话挂子代理（`subagent`/`subagent_fork`）并使用共享任务板；选择写入会话日志、重载后保留，失败只记日志不阻塞对话。
+14. 初始提示词：仓库根目录新增固定文件 `initPrompt.md`。`/init` 每次重新读取该文件作为新会话的第一条用户消息发送（预热并回复）；若同时带 `/init <提示词>`，则拼接在初始提示词之后（空一行）。`/clear` 不读取也不发送初始提示词。文件缺失/为空/不可读时退回原行为并记日志；`initPromptFile` 可覆盖路径（相对插件包根目录解析）或设为 `null` 关闭。
 
 实现过程中发现并修复的上游兼容问题：
 

@@ -30,6 +30,7 @@
 - 可选 `agentTeam`：开启后微信 Agent 进入 Agent Teams 模式，可挂子代理协作，默认关闭。
 - 微信会话内提供 `weixin_send_file` 工具，可上传工作目录内的本地文件。
 - Bot 指令 `/export`、`/compact`、`/init`、`/clear`、`/help`；通道层另内置 `/echo`、`/toggle-debug`（见「Bot 指令」）。
+- `/init` 会读取包根目录的 `initPrompt.md` 作为新会话的预热提示词；修改文件后下次 `/init` 即生效，`/clear` 不发送初始提示词。
 - DSH 内提供 `weixin_login`、`weixin_status` 工具和受登录保护的 `/weixin/login` 页面；另有独立 CLI `dsh-weixin-login`。
 
 ## 安装
@@ -104,6 +105,7 @@ CLI 依次输出：
     toolsDeny: [ask_user_question, plugin_manager]
     agentTeam: false
     errorNotices: true
+    initPromptFile: initPrompt.md
 ```
 
 | 配置 | 默认 | 说明 |
@@ -120,6 +122,7 @@ CLI 依次输出：
 | `approvalPolicy` | `never` | 微信没有 DSH 审批 UI，默认拒绝需审批的操作 |
 | `toolsDeny` | `ask_user_question`, `plugin_manager` | 禁止微信 Agent 调用的工具 |
 | `agentTeam` | `false` | 允许微信 Agent 开启 Agent Teams（智能体团队协作）：可作为 Team 根会话挂子代理（`subagent`/`subagent_fork`）并使用共享任务板 |
+| `initPromptFile` | `initPrompt.md` | `/init` 预热提示词文件；相对路径按插件包根目录解析，`null` 或空字符串关闭预热 |
 | `followDefaultModel` | `true` | 未设置 `botModel` 时每个微信轮次跟随 DSH 当前默认模型；`false` 则保留会话创建时的模型 |
 | `fileUploadRoots` | `[]` | 除工作目录外额外允许上传的目录；相对路径相对工作目录解析 |
 | `fileUploadMaxBytes` | `104857600`（100 MiB） | 单个上传文件的最大字节数 |
@@ -240,16 +243,20 @@ powerManagement:
 
 ### `/init [instruction]`
 
-丢弃当前对话并开启新对话；带 `instruction` 时它作为新会话的第一条用户消息，机器人会回复，不带时只确认新会话已开启。
+丢弃当前对话并开启新对话，同时把包根目录的 `initPrompt.md` 作为新会话的第一条用户消息发送，让机器人在新对话里完成预热并回复。文件在每次 `/init` 时重新读取，修改后无需重载插件。
 
 ```text
 /init
 /init 你是一名严谨的代码审查助手
 ```
 
+- 带 `instruction` 时，它拼接在 `initPrompt.md` 内容之后（空一行），作为同一条用户消息发送。
+- `initPrompt.md` 为空、缺失或无法读取时退回普通重置：带 `instruction` 时发送该提示词，不带时只确认新会话已开启；原因记入日志。
+- 默认读取 `initPrompt.md`（插件包根目录，即本仓库根目录）；可用配置 `initPromptFile` 改路径，设为 `null` 关闭预热。`/clear` 不会读取或发送初始提示词。
+
 ### `/clear`
 
-立即切换到新的空对话，不接受参数和初始提示词；旧对话完整保留在 DSH 会话存储中，不会被删除或带入新对话。
+立即切换到新的空对话，不接受参数，也不会读取或发送 `initPrompt.md`；旧对话完整保留在 DSH 会话存储中，不会被删除或带入新对话。
 
 ```text
 /clear
@@ -301,6 +308,7 @@ npm run build
 ```text
 src/index.ts                 DSH Host 插件入口、工具与登录页路由
 src/agent-bridge.ts          DSH Agent 生命周期、事件收集、入站内容组装
+src/init-prompt.ts           `/init` 预热提示词的读取与拼接
 src/session-title.ts         新建微信会话的标题生成（MOSS-<日期时间>）
 src/account-manager.ts       微信账号长轮询生命周期
 src/channel-runtime.ts       OpenClaw ChannelRuntime 兼容层
@@ -309,6 +317,7 @@ src/login-page.ts            登录页 HTML
 src/login-cli.ts             独立扫码登录 CLI
 src/shims/                   OpenClaw SDK 兼容 shim
 src/vendor/openclaw-weixin/  上游微信传输源码（MIT）
+initPrompt.md                `/init` 的预热提示词（可随时编辑）
 ```
 
 ## 许可与出处

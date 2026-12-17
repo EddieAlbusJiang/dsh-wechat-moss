@@ -1605,10 +1605,10 @@ var require_segments = __commonJS({
       const segs = getSegmentsFromString(data, Utils.isKanjiModeEnabled());
       const nodes = buildNodes(segs);
       const graph = buildGraph(nodes, version);
-      const path26 = dijkstra.find_path(graph.map, "start", "end");
+      const path27 = dijkstra.find_path(graph.map, "start", "end");
       const optimizedSegs = [];
-      for (let i = 1; i < path26.length - 1; i++) {
-        optimizedSegs.push(graph.table[path26[i]].node);
+      for (let i = 1; i < path27.length - 1; i++) {
+        optimizedSegs.push(graph.table[path27[i]].node);
       }
       return exports.fromArray(mergeSegments(optimizedSegs));
     };
@@ -4044,7 +4044,7 @@ var require_utils2 = __commonJS({
 // node_modules/qrcode/lib/renderer/png.js
 var require_png2 = __commonJS({
   "node_modules/qrcode/lib/renderer/png.js"(exports) {
-    var fs18 = __require("fs");
+    var fs19 = __require("fs");
     var PNG = require_png().PNG;
     var Utils = require_utils2();
     exports.render = function render(qrData, options) {
@@ -4085,7 +4085,7 @@ var require_png2 = __commonJS({
       });
       png.pack();
     };
-    exports.renderToFile = function renderToFile(path26, qrData, options, cb) {
+    exports.renderToFile = function renderToFile(path27, qrData, options, cb) {
       if (typeof cb === "undefined") {
         cb = options;
         options = void 0;
@@ -4096,7 +4096,7 @@ var require_png2 = __commonJS({
         called = true;
         cb.apply(null, args);
       };
-      const stream = fs18.createWriteStream(path26);
+      const stream = fs19.createWriteStream(path27);
       stream.on("error", done);
       stream.on("close", done);
       exports.renderToFileStream(stream, qrData, options);
@@ -4158,14 +4158,14 @@ var require_utf8 = __commonJS({
       }
       return output;
     };
-    exports.renderToFile = function renderToFile(path26, qrData, options, cb) {
+    exports.renderToFile = function renderToFile(path27, qrData, options, cb) {
       if (typeof cb === "undefined") {
         cb = options;
         options = void 0;
       }
-      const fs18 = __require("fs");
+      const fs19 = __require("fs");
       const utf8 = exports.render(qrData, options);
-      fs18.writeFile(path26, utf8, cb);
+      fs19.writeFile(path27, utf8, cb);
     };
   }
 });
@@ -4286,7 +4286,7 @@ var require_svg_tag = __commonJS({
       return str;
     }
     function qrToPath(data, size, margin) {
-      let path26 = "";
+      let path27 = "";
       let moveBy = 0;
       let newRow = false;
       let lineLength = 0;
@@ -4297,19 +4297,19 @@ var require_svg_tag = __commonJS({
         if (data[i]) {
           lineLength++;
           if (!(i > 0 && col > 0 && data[i - 1])) {
-            path26 += newRow ? svgCmd("M", col + margin, 0.5 + row + margin) : svgCmd("m", moveBy, 0);
+            path27 += newRow ? svgCmd("M", col + margin, 0.5 + row + margin) : svgCmd("m", moveBy, 0);
             moveBy = 0;
             newRow = false;
           }
           if (!(col + 1 < size && data[i + 1])) {
-            path26 += svgCmd("h", lineLength);
+            path27 += svgCmd("h", lineLength);
             lineLength = 0;
           }
         } else {
           moveBy++;
         }
       }
-      return path26;
+      return path27;
     }
     exports.render = function render(qrData, options, cb) {
       const opts = Utils.getOptions(options);
@@ -4317,10 +4317,10 @@ var require_svg_tag = __commonJS({
       const data = qrData.modules.data;
       const qrcodesize = size + opts.margin * 2;
       const bg = !opts.color.light.a ? "" : "<path " + getColorAttrib(opts.color.light, "fill") + ' d="M0 0h' + qrcodesize + "v" + qrcodesize + 'H0z"/>';
-      const path26 = "<path " + getColorAttrib(opts.color.dark, "stroke") + ' d="' + qrToPath(data, size, opts.margin) + '"/>';
+      const path27 = "<path " + getColorAttrib(opts.color.dark, "stroke") + ' d="' + qrToPath(data, size, opts.margin) + '"/>';
       const viewBox = 'viewBox="0 0 ' + qrcodesize + " " + qrcodesize + '"';
       const width = !opts.width ? "" : 'width="' + opts.width + '" height="' + opts.width + '" ';
-      const svgTag = '<svg xmlns="http://www.w3.org/2000/svg" ' + width + viewBox + ' shape-rendering="crispEdges">' + bg + path26 + "</svg>\n";
+      const svgTag = '<svg xmlns="http://www.w3.org/2000/svg" ' + width + viewBox + ' shape-rendering="crispEdges">' + bg + path27 + "</svg>\n";
       if (typeof cb === "function") {
         cb(null, svgTag);
       }
@@ -4334,15 +4334,15 @@ var require_svg = __commonJS({
   "node_modules/qrcode/lib/renderer/svg.js"(exports) {
     var svgTagRenderer = require_svg_tag();
     exports.render = svgTagRenderer.render;
-    exports.renderToFile = function renderToFile(path26, qrData, options, cb) {
+    exports.renderToFile = function renderToFile(path27, qrData, options, cb) {
       if (typeof cb === "undefined") {
         cb = options;
         options = void 0;
       }
-      const fs18 = __require("fs");
+      const fs19 = __require("fs");
       const svgTag = exports.render(qrData, options);
       const xmlStr = '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">' + svgTag;
-      fs18.writeFile(path26, xmlStr, cb);
+      fs19.writeFile(path27, xmlStr, cb);
     };
   }
 });
@@ -4500,8 +4500,8 @@ var require_server = __commonJS({
         cb
       };
     }
-    function getTypeFromFilename(path26) {
-      return path26.slice((path26.lastIndexOf(".") - 1 >>> 0) + 2).toLowerCase();
+    function getTypeFromFilename(path27) {
+      return path27.slice((path27.lastIndexOf(".") - 1 >>> 0) + 2).toLowerCase();
     }
     function getRendererFromType(type) {
       switch (type) {
@@ -4565,17 +4565,17 @@ var require_server = __commonJS({
       const renderer = getRendererFromType(params.opts.type);
       return render(renderer.renderToBuffer, text, params);
     };
-    exports.toFile = function toFile(path26, text, opts, cb) {
-      if (typeof path26 !== "string" || !(typeof text === "string" || typeof text === "object")) {
+    exports.toFile = function toFile(path27, text, opts, cb) {
+      if (typeof path27 !== "string" || !(typeof text === "string" || typeof text === "object")) {
         throw new Error("Invalid argument");
       }
       if (arguments.length < 3 && !canPromise()) {
         throw new Error("Too few arguments provided");
       }
       const params = checkParams(text, opts, cb);
-      const type = params.opts.type || getTypeFromFilename(path26);
+      const type = params.opts.type || getTypeFromFilename(path27);
       const renderer = getRendererFromType(type);
-      const renderToFile = renderer.renderToFile.bind(null, path26);
+      const renderToFile = renderer.renderToFile.bind(null, path27);
       return render(renderToFile, text, params);
     };
     exports.toFileStream = function toFileStream(stream, text, opts) {
@@ -5748,14 +5748,14 @@ var require_util = __commonJS({
         }
         const port = url.port != null ? url.port : url.protocol === "https:" ? 443 : 80;
         let origin = url.origin != null ? url.origin : `${url.protocol || ""}//${url.hostname || ""}:${port}`;
-        let path26 = url.path != null ? url.path : `${url.pathname || ""}${url.search || ""}`;
+        let path27 = url.path != null ? url.path : `${url.pathname || ""}${url.search || ""}`;
         if (origin[origin.length - 1] === "/") {
           origin = origin.slice(0, origin.length - 1);
         }
-        if (path26 && path26[0] !== "/") {
-          path26 = `/${path26}`;
+        if (path27 && path27[0] !== "/") {
+          path27 = `/${path27}`;
         }
-        return new URL(`${origin}${path26}`);
+        return new URL(`${origin}${path27}`);
       }
       if (!isHttpOrHttpsPrefixed(url.origin || url.protocol)) {
         throw new InvalidArgumentError("Invalid URL protocol: the URL must start with `http:` or `https:`.");
@@ -6612,9 +6612,9 @@ var require_diagnostics = __commonJS({
         "undici:client:sendHeaders",
         (evt) => {
           const {
-            request: { method, path: path26, origin }
+            request: { method, path: path27, origin }
           } = evt;
-          debugLog("sending request to %s %s%s", method, origin, path26);
+          debugLog("sending request to %s %s%s", method, origin, path27);
         }
       );
     }
@@ -6632,14 +6632,14 @@ var require_diagnostics = __commonJS({
         "undici:request:headers",
         (evt) => {
           const {
-            request: { method, path: path26, origin },
+            request: { method, path: path27, origin },
             response: { statusCode }
           } = evt;
           debugLog(
             "received response to %s %s%s - HTTP %d",
             method,
             origin,
-            path26,
+            path27,
             statusCode
           );
         }
@@ -6648,23 +6648,23 @@ var require_diagnostics = __commonJS({
         "undici:request:trailers",
         (evt) => {
           const {
-            request: { method, path: path26, origin }
+            request: { method, path: path27, origin }
           } = evt;
-          debugLog("trailers received from %s %s%s", method, origin, path26);
+          debugLog("trailers received from %s %s%s", method, origin, path27);
         }
       );
       diagnosticsChannel.subscribe(
         "undici:request:error",
         (evt) => {
           const {
-            request: { method, path: path26, origin },
+            request: { method, path: path27, origin },
             error
           } = evt;
           debugLog(
             "request to %s %s%s errored - %s",
             method,
             origin,
-            path26,
+            path27,
             error.message
           );
         }
@@ -9089,7 +9089,7 @@ var require_request = __commonJS({
     };
     var Request = class {
       constructor(origin, {
-        path: path26,
+        path: path27,
         method,
         body,
         headers,
@@ -9106,11 +9106,11 @@ var require_request = __commonJS({
         maxRedirections,
         typeOfService
       }, handler) {
-        if (typeof path26 !== "string") {
+        if (typeof path27 !== "string") {
           throw new InvalidArgumentError("path must be a string");
-        } else if (path26[0] !== "/" && !(path26.startsWith("http://") || path26.startsWith("https://")) && method !== "CONNECT") {
+        } else if (path27[0] !== "/" && !(path27.startsWith("http://") || path27.startsWith("https://")) && method !== "CONNECT") {
           throw new InvalidArgumentError("path must be an absolute URL or start with a slash");
-        } else if (invalidPathRegex.test(path26)) {
+        } else if (invalidPathRegex.test(path27)) {
           throw new InvalidArgumentError("invalid request path");
         }
         if (typeof method !== "string") {
@@ -9190,7 +9190,7 @@ var require_request = __commonJS({
         this.completed = false;
         this.aborted = false;
         this.upgrade = upgrade || null;
-        this.path = query ? serializePathWithQuery(path26, query) : path26;
+        this.path = query ? serializePathWithQuery(path27, query) : path27;
         this.origin = origin;
         this.protocol = getProtocolFromUrlString(origin);
         this.idempotent = idempotent == null ? method === "HEAD" || method === "GET" || method === "QUERY" : idempotent;
@@ -14809,7 +14809,7 @@ var require_client_h1 = __commonJS({
       }
     }
     function writeH1(client, request) {
-      const { method, path: path26, host, upgrade, blocking, reset } = request;
+      const { method, path: path27, host, upgrade, blocking, reset } = request;
       let { body, headers, contentLength } = request;
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH" || method === "QUERY" || method === "PROPFIND" || method === "PROPPATCH";
       if (util.isFormDataLike(body)) {
@@ -14885,7 +14885,7 @@ var require_client_h1 = __commonJS({
         socket[kBlocking] = true;
       }
       setTypeOfService(socket, request);
-      let header = `${method} ${path26} HTTP/1.1\r
+      let header = `${method} ${path27} HTTP/1.1\r
 `;
       if (typeof host === "string") {
         header += `host: ${host}\r
@@ -16107,7 +16107,7 @@ var require_client_h2 = __commonJS({
       const headersTimeout = request.headersTimeout ?? client[kHeadersTimeout];
       const bodyTimeout = request.bodyTimeout ?? client[kBodyTimeout];
       const session = client[kHTTP2Session];
-      const { method, path: path26, host, upgrade, expectContinue, signal, protocol, headers: reqHeaders } = request;
+      const { method, path: path27, host, upgrade, expectContinue, signal, protocol, headers: reqHeaders } = request;
       if (upgrade != null && upgrade !== "websocket") {
         util.errorRequest(client, request, new InvalidArgumentError(`Custom upgrade "${upgrade}" not supported over HTTP/2`));
         return false;
@@ -16173,7 +16173,7 @@ var require_client_h2 = __commonJS({
           }
           headers[HTTP2_HEADER_METHOD] = "CONNECT";
           headers[HTTP2_HEADER_PROTOCOL] = "websocket";
-          headers[HTTP2_HEADER_PATH] = path26;
+          headers[HTTP2_HEADER_PATH] = path27;
           if (protocol === "ws:" || protocol === "wss:") {
             headers[HTTP2_HEADER_SCHEME] = protocol === "ws:" ? "http" : "https";
           } else {
@@ -16195,7 +16195,7 @@ var require_client_h2 = __commonJS({
         setupUpgradeStream(stream, state);
         return true;
       }
-      headers[HTTP2_HEADER_PATH] = path26;
+      headers[HTTP2_HEADER_PATH] = path27;
       headers[HTTP2_HEADER_SCHEME] = protocol === "http:" ? "http" : "https";
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH" || method === "QUERY" || method === "PROPFIND" || method === "PROPPATCH";
       let body = state.body;
@@ -19336,10 +19336,10 @@ var require_proxy_agent = __commonJS({
         };
         const {
           origin,
-          path: path26 = "/",
+          path: path27 = "/",
           headers = {}
         } = opts;
-        opts.path = origin + path26;
+        opts.path = origin + path27;
         opts.headers = { ...this[kProxyHeaders], ...headers };
         if (!hasHostHeader(headers)) {
           opts.headers.host = new URL(origin).host;
@@ -21902,20 +21902,20 @@ var require_mock_utils = __commonJS({
       }
       return normalizedQp;
     }
-    function safeUrl(path26) {
-      if (typeof path26 !== "string") {
-        return path26;
+    function safeUrl(path27) {
+      if (typeof path27 !== "string") {
+        return path27;
       }
-      const pathSegments = path26.split("?", 3);
+      const pathSegments = path27.split("?", 3);
       if (pathSegments.length !== 2) {
-        return path26;
+        return path27;
       }
       const qp = new URLSearchParams(pathSegments.pop());
       qp.sort();
       return [...pathSegments, qp.toString()].join("?");
     }
-    function matchKey(mockDispatch2, { path: path26, method, body, headers }) {
-      const pathMatch = matchValue(mockDispatch2.path, path26);
+    function matchKey(mockDispatch2, { path: path27, method, body, headers }) {
+      const pathMatch = matchValue(mockDispatch2.path, path27);
       const methodMatch = matchValue(mockDispatch2.method, method);
       const bodyMatch = typeof mockDispatch2.body !== "undefined" ? matchValue(mockDispatch2.body, body) : true;
       const headersMatch = matchHeaders(mockDispatch2, headers);
@@ -21942,8 +21942,8 @@ var require_mock_utils = __commonJS({
       const basePath = key.query ? serializePathWithQuery(key.path, key.query) : key.path;
       const resolvedPath = typeof basePath === "string" ? safeUrl(basePath) : basePath;
       const resolvedPathWithoutTrailingSlash = removeTrailingSlash(resolvedPath);
-      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path26, ignoreTrailingSlash }) => {
-        return ignoreTrailingSlash ? matchValue(removeTrailingSlash(safeUrl(path26)), resolvedPathWithoutTrailingSlash) : matchValue(safeUrl(path26), resolvedPath);
+      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path27, ignoreTrailingSlash }) => {
+        return ignoreTrailingSlash ? matchValue(removeTrailingSlash(safeUrl(path27)), resolvedPathWithoutTrailingSlash) : matchValue(safeUrl(path27), resolvedPath);
       });
       if (matchedMockDispatches.length === 0) {
         throw new MockNotMatchedError(`Mock dispatch not matched for path '${resolvedPath}'`);
@@ -21982,27 +21982,27 @@ var require_mock_utils = __commonJS({
         mockDispatches.splice(index, 1);
       }
     }
-    function removeTrailingSlash(path26) {
-      if (typeof path26 !== "string") {
-        return path26;
+    function removeTrailingSlash(path27) {
+      if (typeof path27 !== "string") {
+        return path27;
       }
-      const queryIndex = path26.indexOf("?");
-      const search = queryIndex === -1 ? "" : path26.slice(queryIndex);
+      const queryIndex = path27.indexOf("?");
+      const search = queryIndex === -1 ? "" : path27.slice(queryIndex);
       if (queryIndex !== -1) {
-        path26 = path26.slice(0, queryIndex);
+        path27 = path27.slice(0, queryIndex);
       }
-      while (path26.endsWith("/")) {
-        path26 = path26.slice(0, -1);
+      while (path27.endsWith("/")) {
+        path27 = path27.slice(0, -1);
       }
-      if (path26.length === 0) {
-        path26 = "/";
+      if (path27.length === 0) {
+        path27 = "/";
       }
-      return path26 + search;
+      return path27 + search;
     }
     function buildKey(opts) {
-      const { path: path26, method, body, headers, query } = opts;
+      const { path: path27, method, body, headers, query } = opts;
       return {
-        path: path26,
+        path: path27,
         method,
         body,
         headers,
@@ -22874,10 +22874,10 @@ var require_pending_interceptors_formatter = __commonJS({
       }
       format(pendingInterceptors) {
         const withPrettyHeaders = pendingInterceptors.map(
-          ({ method, path: path26, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
+          ({ method, path: path27, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
             Method: method,
             Origin: origin,
-            Path: path26,
+            Path: path27,
             "Status code": statusCode,
             Persistent: persist ? PERSISTENT : NOT_PERSISTENT,
             Invocations: timesInvoked,
@@ -22976,9 +22976,9 @@ var require_mock_agent = __commonJS({
           }
         }
         if (acceptNonStandardSearchParameters && dispatchOpts.path) {
-          const [path26, searchParams] = dispatchOpts.path.split("?");
+          const [path27, searchParams] = dispatchOpts.path.split("?");
           const normalizedSearchParams = normalizeSearchParams(searchParams, acceptNonStandardSearchParameters);
-          dispatchOpts.path = `${path26}?${normalizedSearchParams}`;
+          dispatchOpts.path = `${path27}?${normalizedSearchParams}`;
         }
         return this[kAgent].dispatch(dispatchOpts, handler);
       }
@@ -23396,12 +23396,12 @@ var require_snapshot_recorder = __commonJS({
        * @return {Promise<void>} - Resolves when snapshots are loaded
        */
       async loadSnapshots(filePath) {
-        const path26 = filePath || this.#snapshotPath;
-        if (!path26) {
+        const path27 = filePath || this.#snapshotPath;
+        if (!path27) {
           throw new InvalidArgumentError("Snapshot path is required");
         }
         try {
-          const data = await readFile(resolve(path26), "utf8");
+          const data = await readFile(resolve(path27), "utf8");
           const parsed = JSON.parse(data);
           if (Array.isArray(parsed)) {
             this.#snapshots.clear();
@@ -23415,7 +23415,7 @@ var require_snapshot_recorder = __commonJS({
           if (error.code === "ENOENT") {
             this.#snapshots.clear();
           } else {
-            throw new UndiciError(`Failed to load snapshots from ${path26}`, { cause: error });
+            throw new UndiciError(`Failed to load snapshots from ${path27}`, { cause: error });
           }
         }
       }
@@ -23426,11 +23426,11 @@ var require_snapshot_recorder = __commonJS({
        * @returns {Promise<void>} - Resolves when snapshots are saved
        */
       async saveSnapshots(filePath) {
-        const path26 = filePath || this.#snapshotPath;
-        if (!path26) {
+        const path27 = filePath || this.#snapshotPath;
+        if (!path27) {
           throw new InvalidArgumentError("Snapshot path is required");
         }
-        const resolvedPath = resolve(path26);
+        const resolvedPath = resolve(path27);
         await mkdir(dirname(resolvedPath), { recursive: true });
         const data = Array.from(this.#snapshots.entries()).map(([hash, snapshot]) => ({
           hash,
@@ -24103,8 +24103,8 @@ var require_redirect_handler = __commonJS({
           receivedAt: Date.now()
         });
         const { origin, pathname, search } = util.parseURL(new URL(this.location, requestUrl));
-        const path26 = search ? `${pathname}${search}` : pathname;
-        const redirectUrlString = `${origin}${path26}`;
+        const path27 = search ? `${pathname}${search}` : pathname;
+        const redirectUrlString = `${origin}${path27}`;
         for (const historyUrl of this.history) {
           if (historyUrl.toString() === redirectUrlString) {
             throw new InvalidArgumentError(`Redirect loop detected. Cannot redirect to ${origin}. This typically happens when using a Client or Pool with cross-origin redirects. Use an Agent for cross-origin redirects.`);
@@ -24112,7 +24112,7 @@ var require_redirect_handler = __commonJS({
         }
         const crossOrigin = !requestOrigin || new URL(requestOrigin).origin !== origin;
         this.opts.headers = cleanRequestHeaders(this.opts.headers, removeContentHeaders, crossOrigin, this.stripHeadersOnRedirect, this.stripHeadersOnCrossOriginRedirect);
-        this.opts.path = path26;
+        this.opts.path = path27;
         if (crossOrigin && this.opts.servername != null) {
           this.opts.servername = null;
         }
@@ -24137,12 +24137,12 @@ var require_redirect_handler = __commonJS({
         this.handler.onResponseError?.(controller, error);
       }
     };
-    function buildRequestUrl(origin, path26) {
+    function buildRequestUrl(origin, path27) {
       const base = new URL(origin);
-      if (typeof path26 === "string" && path26[0] === "/") {
-        return new URL(`${base.origin}${path26}`);
+      if (typeof path27 === "string" && path27[0] === "/") {
+        return new URL(`${base.origin}${path27}`);
       }
-      return new URL(path26, base);
+      return new URL(path27, base);
     }
     function shouldRemoveHeader(header, removeContent, unknownOrigin, stripHeaders, stripHeadersOnCrossOrigin) {
       const name2 = util.headerNameToString(header);
@@ -26194,10 +26194,10 @@ var require_cache_handler = __commonJS({
       }
       return locationUrl.pathname + locationUrl.search;
     }
-    function deleteCachedUri(store, cacheKey, path26) {
+    function deleteCachedUri(store, cacheKey, path27) {
       deleteCachedValue(store, {
         ...cacheKey,
-        path: path26
+        path: path27
       });
       for (let i = 0; i < util.safeHTTPMethods.length; i++) {
         const method = util.safeHTTPMethods[i];
@@ -26205,7 +26205,7 @@ var require_cache_handler = __commonJS({
           deleteCachedValue(store, {
             ...cacheKey,
             method,
-            path: path26
+            path: path27
           });
         }
       }
@@ -26216,9 +26216,9 @@ var require_cache_handler = __commonJS({
       }
       const values = Array.isArray(headerValue) ? headerValue : [headerValue];
       for (let i = 0; i < values.length; i++) {
-        const path26 = getSameOriginPath(cacheKey, values[i]);
-        if (path26 !== void 0) {
-          deleteCachedUri(store, cacheKey, path26);
+        const path27 = getSameOriginPath(cacheKey, values[i]);
+        if (path27 !== void 0) {
+          deleteCachedUri(store, cacheKey, path27);
         }
       }
     }
@@ -31884,13 +31884,13 @@ var require_fetch = __commonJS({
       function dispatch({ body }) {
         const url = requestCurrentURL(request);
         const agent = fetchParams.controller.dispatcher;
-        const path26 = url.pathname + url.search;
+        const path27 = url.pathname + url.search;
         const hasTrailingQuestionMark = url.search.length === 0 && url.href[url.href.length - url.hash.length - 1] === "?";
         return dispatchWithProtocolPreference(body);
         function dispatchWithProtocolPreference(body2, allowH2) {
           return new Promise((resolve, reject) => agent.dispatch(
             {
-              path: hasTrailingQuestionMark ? `${path26}?` : path26,
+              path: hasTrailingQuestionMark ? `${path27}?` : path27,
               origin: url.origin,
               method: request.method,
               body: agent.isMockActive ? request.body && (request.body.source || request.body.stream) : body2,
@@ -32835,9 +32835,9 @@ var require_util4 = __commonJS({
         }
       }
     }
-    function validateCookiePath(path26) {
-      for (let i = 0; i < path26.length; ++i) {
-        const code = path26.charCodeAt(i);
+    function validateCookiePath(path27) {
+      for (let i = 0; i < path27.length; ++i) {
+        const code = path27.charCodeAt(i);
         if (code < 32 || // exclude CTLs (0-31)
         code > 126 || // exclude non-ascii and DEL
         code === 59) {
@@ -36371,11 +36371,11 @@ var require_undici = __commonJS({
           if (typeof opts.path !== "string") {
             throw new InvalidArgumentError("invalid opts.path");
           }
-          let path26 = opts.path;
+          let path27 = opts.path;
           if (!opts.path.startsWith("/")) {
-            path26 = `/${path26}`;
+            path27 = `/${path27}`;
           }
-          url = new URL(util.parseOrigin(url).origin + path26);
+          url = new URL(util.parseOrigin(url).origin + path27);
         } else {
           if (!opts) {
             opts = typeof url === "object" ? url : {};
@@ -37555,12 +37555,12 @@ var require_main = __commonJS({
 });
 
 // src/index.ts
-import path25 from "node:path";
+import path26 from "node:path";
 
 // src/agent-bridge.ts
 import { createHash, randomUUID as randomUUID4 } from "node:crypto";
-import fs6 from "node:fs/promises";
-import path7 from "node:path";
+import fs7 from "node:fs/promises";
+import path8 from "node:path";
 
 // src/audit-directory.ts
 import fs from "node:fs/promises";
@@ -37607,8 +37607,8 @@ function auditWarnings(destination, policy) {
 var COMMAND_USAGE = [
   "- /export [\u6587\u4EF6\u540D]\uFF1A\u5BFC\u51FA\u5F53\u524D\u5BF9\u8BDD\u5386\u53F2",
   "- /compact [\u63D0\u793A\u8BCD]\uFF1A\u5BFC\u51FA\u5E76\u538B\u7F29\u4E0A\u4E0B\u6587\uFF0C\u5F00\u542F\u65B0\u5BF9\u8BDD",
-  "- /init [\u63D0\u793A\u8BCD]\uFF1A\u5F00\u542F\u65B0\u5BF9\u8BDD\uFF0C\u53EF\u9644\u521D\u59CB\u63D0\u793A\u8BCD",
-  "- /clear\uFF1A\u5F00\u542F\u4E00\u4E2A\u7A7A\u7684\u65B0\u5BF9\u8BDD",
+  "- /init [\u63D0\u793A\u8BCD]\uFF1A\u5F00\u542F\u65B0\u5BF9\u8BDD\uFF0C\u53D1\u9001\u521D\u59CB\u63D0\u793A\u8BCD\uFF08initPrompt.md\uFF09\uFF0C\u53EF\u518D\u9644\u63D0\u793A\u8BCD",
+  "- /clear\uFF1A\u5F00\u542F\u4E00\u4E2A\u7A7A\u7684\u65B0\u5BF9\u8BDD\uFF08\u4E0D\u53D1\u9001\u521D\u59CB\u63D0\u793A\u8BCD\uFF09",
   "- /help\uFF1A\u5217\u51FA\u53EF\u7528\u6307\u4EE4",
   "- /echo [\u5185\u5BB9]\uFF1A\u56DE\u663E\u5185\u5BB9\u5E76\u9644\u901A\u9053\u8017\u65F6",
   "- /toggle-debug\uFF1A\u5F00\u5173\u5168\u94FE\u8DEF\u8017\u65F6\u7EDF\u8BA1"
@@ -38100,6 +38100,59 @@ function normalizeHistoryFilename(input, date = /* @__PURE__ */ new Date()) {
   return name2;
 }
 
+// src/init-prompt.ts
+import { readFileSync } from "node:fs";
+import fs4 from "node:fs/promises";
+import path5 from "node:path";
+import { fileURLToPath } from "node:url";
+var INIT_PROMPT_FILENAME = "initPrompt.md";
+var PACKAGE_NAME = "dsh-wechat-moss";
+function findPackageRoot(start = path5.dirname(fileURLToPath(import.meta.url))) {
+  let directory = path5.resolve(start);
+  for (; ; ) {
+    try {
+      const manifest = JSON.parse(
+        readFileSync(path5.join(directory, "package.json"), "utf8")
+      );
+      if (manifest?.name === PACKAGE_NAME) return directory;
+    } catch {
+    }
+    const parent = path5.dirname(directory);
+    if (parent === directory) return path5.resolve(start);
+    directory = parent;
+  }
+}
+function resolveInitPromptPath(configured, root = findPackageRoot()) {
+  return path5.isAbsolute(configured) ? configured : path5.resolve(root, configured);
+}
+function composeInitMessage(initPrompt, instruction) {
+  const prompt = initPrompt?.trim();
+  const extra = instruction?.trim();
+  if (prompt && extra) return `${prompt}
+
+${extra}`;
+  return prompt || extra || void 0;
+}
+async function loadInitPrompt(configured, log, root = findPackageRoot()) {
+  if (!configured) return void 0;
+  const filePath = resolveInitPromptPath(configured, root);
+  try {
+    const text = (await fs4.readFile(filePath, "utf8")).trim();
+    if (!text) {
+      log.warn(`initial prompt file is empty: ${filePath}; /init continues without it`);
+      return void 0;
+    }
+    log.info(`loaded initial prompt from ${filePath} (${text.length} chars)`);
+    return text;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    log.warn(
+      `could not read initial prompt file ${filePath}: ${message}; /init continues without it`
+    );
+    return void 0;
+  }
+}
+
 // src/power-management.ts
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -38417,8 +38470,8 @@ function createPowerManagementTool(options) {
 }
 
 // src/session-store.ts
-import fs4 from "node:fs/promises";
-import path5 from "node:path";
+import fs5 from "node:fs/promises";
+import path6 from "node:path";
 import { randomUUID as randomUUID2 } from "node:crypto";
 function peerKey(accountId, userId) {
   return JSON.stringify([accountId, userId]);
@@ -38469,7 +38522,7 @@ var SessionStore = class {
     const file = this.filePath;
     if (!file) return emptyStore();
     try {
-      const raw = await fs4.readFile(file, "utf8");
+      const raw = await fs5.readFile(file, "utf8");
       const parsed = JSON.parse(raw);
       if (parsed?.version !== 1 || typeof parsed.peers !== "object" || parsed.peers === null || Array.isArray(parsed.peers)) {
         throw new Error("invalid session store shape");
@@ -38482,17 +38535,17 @@ var SessionStore = class {
   }
   async persist(data) {
     if (!this.filePath) return;
-    const directory = path5.dirname(this.filePath);
-    await fs4.mkdir(directory, { recursive: true, mode: 448 });
+    const directory = path6.dirname(this.filePath);
+    await fs5.mkdir(directory, { recursive: true, mode: 448 });
     const temporary = `${this.filePath}.${randomUUID2()}.tmp`;
     try {
-      await fs4.writeFile(temporary, JSON.stringify(data, null, 2), {
+      await fs5.writeFile(temporary, JSON.stringify(data, null, 2), {
         encoding: "utf8",
         mode: 384
       });
-      await fs4.rename(temporary, this.filePath);
+      await fs5.rename(temporary, this.filePath);
     } finally {
-      await fs4.rm(temporary, { force: true }).catch(() => void 0);
+      await fs5.rm(temporary, { force: true }).catch(() => void 0);
     }
   }
   async mutate(update) {
@@ -38524,8 +38577,8 @@ function weixinSessionTitle(now = /* @__PURE__ */ new Date()) {
 }
 
 // src/workspace-organizer.ts
-import fs5 from "node:fs/promises";
-import path6 from "node:path";
+import fs6 from "node:fs/promises";
+import path7 from "node:path";
 import { randomUUID as randomUUID3 } from "node:crypto";
 function errorMessage2(error) {
   return error instanceof Error ? error.message : String(error);
@@ -38691,7 +38744,7 @@ var WorkspaceOrganizer = class {
     const file = this.options.stateFile;
     if (file) {
       try {
-        const raw = await fs5.readFile(file, "utf8");
+        const raw = await fs6.readFile(file, "utf8");
         const parsed = JSON.parse(raw);
         if (parsed?.version === 1 && Array.isArray(parsed.migratedWorkspacePaths)) {
           for (const item of parsed.migratedWorkspacePaths) {
@@ -38715,20 +38768,20 @@ var WorkspaceOrganizer = class {
     const file = this.options.stateFile;
     if (!file) return;
     try {
-      await fs5.mkdir(path6.dirname(file), { recursive: true, mode: 448 });
+      await fs6.mkdir(path7.dirname(file), { recursive: true, mode: 448 });
       const temporary = `${file}.${randomUUID3()}.tmp`;
       const state = {
         version: 1,
         migratedWorkspacePaths: [...migrated]
       };
       try {
-        await fs5.writeFile(temporary, JSON.stringify(state, null, 2), {
+        await fs6.writeFile(temporary, JSON.stringify(state, null, 2), {
           encoding: "utf8",
           mode: 384
         });
-        await fs5.rename(temporary, file);
+        await fs6.rename(temporary, file);
       } finally {
-        await fs5.rm(temporary, { force: true }).catch(() => void 0);
+        await fs6.rm(temporary, { force: true }).catch(() => void 0);
       }
     } catch (error) {
       this.options.log.warn(
@@ -38848,13 +38901,13 @@ var AgentBridge = class {
     this.config = config;
     this.log = log;
     this.sessions = new SessionStore(
-      stateDir ? path7.join(stateDir, "bridge", "sessions.json") : void 0
+      stateDir ? path8.join(stateDir, "bridge", "sessions.json") : void 0
     );
     this.workspaces = new WorkspaceOrganizer({
       ctx,
       resolveWorkingDirectory: () => this.ensureWorkingDirectory(),
       ...config.workspaceTitle ? { title: config.workspaceTitle } : {},
-      ...stateDir ? { stateFile: path7.join(stateDir, "bridge", "workspace-migrations.json") } : {},
+      ...stateDir ? { stateFile: path8.join(stateDir, "bridge", "workspace-migrations.json") } : {},
       log,
       enabled: config.organizeWorkspace
     });
@@ -38977,11 +39030,13 @@ ${text}` : text;
             input.userId,
             record.sessionId
           );
-          if (!command.instruction) {
+          const initPrompt = await loadInitPrompt(this.config.initPromptFile, this.log);
+          const text = composeInitMessage(initPrompt, command.instruction);
+          if (!text) {
             await this.prepareEmptyConversation(record);
             return respond(commandReply("\u5DF2\u5F00\u542F\u65B0\u5BF9\u8BDD\uFF0C\u65E7\u5BF9\u8BDD\u8BB0\u5F55\u4ECD\u4FDD\u7559\u5728 DSH \u4F1A\u8BDD\u4E2D\u3002"));
           }
-          workingInput = { ...input, text: command.instruction };
+          workingInput = { ...input, text };
           break;
         }
         case "compact":
@@ -39170,8 +39225,8 @@ ${text}` : text;
     const exportedAt = /* @__PURE__ */ new Date();
     const filename = normalizeHistoryFilename(requestedFilename, exportedAt);
     const workingDirectory = await this.ensureWorkingDirectory();
-    const historyDirectory = path7.join(workingDirectory, "history");
-    await fs6.mkdir(historyDirectory, { recursive: true });
+    const historyDirectory = path8.join(workingDirectory, "history");
+    await fs7.mkdir(historyDirectory, { recursive: true });
     const markdown = renderHistoryMarkdown(turns, {
       sessionId: record.sessionId,
       accountId: input.accountId,
@@ -39189,12 +39244,12 @@ ${text}` : text;
     }
     let filePath;
     let auditFilePath;
-    if (auditState && path7.resolve(auditState.destination.dialogHistory) === path7.resolve(historyDirectory)) {
+    if (auditState && path8.resolve(auditState.destination.dialogHistory) === path8.resolve(historyDirectory)) {
       filePath = await this.writeUniqueFile(historyDirectory, filename, markdown);
       auditFilePath = filePath;
     } else if (auditState) {
       try {
-        await fs6.mkdir(auditState.destination.dialogHistory, { recursive: true });
+        await fs7.mkdir(auditState.destination.dialogHistory, { recursive: true });
         const written = await this.writeExportPair(
           historyDirectory,
           auditState.destination.dialogHistory,
@@ -39221,7 +39276,7 @@ ${text}` : text;
     }
     return {
       filePath,
-      relativePath: `history/${path7.basename(filePath)}`,
+      relativePath: `history/${path8.basename(filePath)}`,
       turns: turns.length,
       ...auditFilePath ? { auditFilePath } : {},
       ...auditError ? { auditError } : {},
@@ -39242,13 +39297,13 @@ ${text}` : text;
     }
   }
   async writeUniqueFile(directory, filename, content) {
-    const extension = path7.extname(filename);
+    const extension = path8.extname(filename);
     const base = extension ? filename.slice(0, -extension.length) : filename;
     for (let index = 1; index < 1e3; index += 1) {
       const candidate2 = index === 1 ? filename : `${base}-${index}${extension}`;
       try {
-        const filePath = path7.join(directory, candidate2);
-        await fs6.writeFile(filePath, content, {
+        const filePath = path8.join(directory, candidate2);
+        await fs7.writeFile(filePath, content, {
           encoding: "utf8",
           flag: "wx",
           mode: 384
@@ -39267,17 +39322,17 @@ ${text}` : text;
    * history-only export.
    */
   async writeExportPair(historyDirectory, auditDirectory, filename, content) {
-    const extension = path7.extname(filename);
+    const extension = path8.extname(filename);
     const base = extension ? filename.slice(0, -extension.length) : filename;
     for (let index = 1; index < 1e3; index += 1) {
       const candidate2 = index === 1 ? filename : `${base}-${index}${extension}`;
-      const historyPath = path7.join(historyDirectory, candidate2);
-      const auditPath = path7.join(auditDirectory, candidate2);
+      const historyPath = path8.join(historyDirectory, candidate2);
+      const auditPath = path8.join(auditDirectory, candidate2);
       let historyHandle;
       let auditHandle;
       try {
-        historyHandle = await fs6.open(historyPath, "wx", 384);
-        auditHandle = await fs6.open(auditPath, "wx", 384);
+        historyHandle = await fs7.open(historyPath, "wx", 384);
+        auditHandle = await fs7.open(auditPath, "wx", 384);
         await historyHandle.writeFile(content, "utf8");
         await auditHandle.writeFile(content, "utf8");
         await historyHandle.close();
@@ -39288,8 +39343,8 @@ ${text}` : text;
       } catch (error) {
         await historyHandle?.close().catch(() => void 0);
         await auditHandle?.close().catch(() => void 0);
-        await fs6.rm(historyPath, { force: true }).catch(() => void 0);
-        await fs6.rm(auditPath, { force: true }).catch(() => void 0);
+        await fs7.rm(historyPath, { force: true }).catch(() => void 0);
+        await fs7.rm(auditPath, { force: true }).catch(() => void 0);
         if (error.code === "EEXIST") continue;
         throw error;
       }
@@ -39345,9 +39400,10 @@ ${text}` : text;
     return record;
   }
   /**
-   * Materialize a fresh, empty DSH Session for `/clear` and `/init` (without an
-   * instruction), matching `/init <instruction>` which creates its Session
-   * during the first turn. The previous Session is left untouched in DSH.
+   * Materialize a fresh, empty DSH Session for `/clear` and for `/init` when no
+   * initial prompt or instruction is available, matching `/init` which creates
+   * its Session during the warm-up turn. The previous Session is left untouched
+   * in DSH.
    */
   async prepareEmptyConversation(record) {
     try {
@@ -39569,10 +39625,10 @@ ${text}` : text;
   }
   async ensureWorkingDirectory() {
     const defaultDirectory = this.ctx.get("workingDirectory")?.defaultDirectory;
-    let cwd = path7.resolve(
+    let cwd = path8.resolve(
       this.config.workingDirectory ?? defaultDirectory ?? process.cwd()
     );
-    await fs6.mkdir(cwd, { recursive: true });
+    await fs7.mkdir(cwd, { recursive: true });
     const filesystem = this.ctx.get("fs");
     try {
       if (filesystem?.resolve) {
@@ -39633,7 +39689,7 @@ ${text}` : text;
     if (!baseDir) baseDir = await this.ensureWorkingDirectory();
     const validated = await validateUploadFile({
       inputPath: input.path,
-      baseDir: path7.resolve(baseDir),
+      baseDir: path8.resolve(baseDir),
       additionalRoots: this.config.fileUploadRoots,
       maxBytes: this.config.fileUploadMaxBytes
     });
@@ -39675,7 +39731,7 @@ ${text}` : text;
     const cwd = await this.ensureWorkingDirectory();
     const current = service.get?.(agent.session);
     const normalize = (value) => {
-      const resolved = path7.resolve(value);
+      const resolved = path8.resolve(value);
       return process.platform === "win32" ? resolved.toLowerCase() : resolved;
     };
     if (typeof current === "string" && normalize(current) === normalize(cwd)) return;
@@ -39781,9 +39837,9 @@ ${text}`;
       if (!item.path) continue;
       let bytes;
       try {
-        bytes = await fs6.readFile(item.path);
+        bytes = await fs7.readFile(item.path);
       } catch (error) {
-        fileNotes.push(`- ${item.fileName ?? path7.basename(item.path)}: \u8BFB\u53D6\u5931\u8D25 (${errorMessage3(error)})`);
+        fileNotes.push(`- ${item.fileName ?? path8.basename(item.path)}: \u8BFB\u53D6\u5931\u8D25 (${errorMessage3(error)})`);
         continue;
       }
       const sniffed = sniffImageMediaType(bytes);
@@ -39796,11 +39852,11 @@ ${text}`;
         });
       } else if (sniffed) {
         fileNotes.push(
-          `- ${item.fileName ?? path7.basename(item.path)}: ${item.path} (\u5FAE\u4FE1\u56FE\u7247\uFF1B\u5F53\u524D DSH \u6A21\u578B\u4E0D\u652F\u6301\u76F4\u63A5\u8BFB\u53D6\u56FE\u7247)`
+          `- ${item.fileName ?? path8.basename(item.path)}: ${item.path} (\u5FAE\u4FE1\u56FE\u7247\uFF1B\u5F53\u524D DSH \u6A21\u578B\u4E0D\u652F\u6301\u76F4\u63A5\u8BFB\u53D6\u56FE\u7247)`
         );
       } else {
         fileNotes.push(
-          `- ${item.fileName ?? path7.basename(item.path)}: ${item.path}` + (item.contentType ? ` (${item.contentType})` : "")
+          `- ${item.fileName ?? path8.basename(item.path)}: ${item.path}` + (item.contentType ? ` (${item.contentType})` : "")
         );
       }
     }
@@ -39848,7 +39904,7 @@ ${fileNotes.join("\n")}`;
         {
           path: input.mediaPath,
           contentType: input.mediaType,
-          fileName: path7.basename(input.mediaPath)
+          fileName: path8.basename(input.mediaPath)
         }
       ];
     }
@@ -39857,16 +39913,16 @@ ${fileNotes.join("\n")}`;
     return paths.map((filePath, index) => ({
       path: filePath,
       contentType: types[index],
-      fileName: path7.basename(filePath)
+      fileName: path8.basename(filePath)
     }));
   }
 };
 
 // src/account-manager.ts
-import path23 from "node:path";
+import path24 from "node:path";
 
 // src/config.ts
-import path8 from "node:path";
+import path9 from "node:path";
 var DEFAULT_TOOLS_DENY = ["ask_user_question", "plugin_manager"];
 function parseBotModel(value) {
   if (value === void 0 || value === null) return void 0;
@@ -39923,6 +39979,14 @@ function parsePowerManagement(value) {
   }
   return actions;
 }
+function parseInitPromptFile(value) {
+  if (value === void 0) return INIT_PROMPT_FILENAME;
+  if (value === null) return null;
+  if (typeof value === "string") return value.trim() || null;
+  throw new Error(
+    "dsh-wechat-moss: config.initPromptFile must be a file path or null"
+  );
+}
 function resolveConfig(raw) {
   const input = raw ?? {};
   const string = (key) => {
@@ -39951,7 +40015,8 @@ function resolveConfig(raw) {
     ...string("workspaceTitle") ? { workspaceTitle: string("workspaceTitle") } : {},
     ...string("auditDirectory") ? { auditDirectory: string("auditDirectory") } : {},
     powerManagement: parsePowerManagement(input.powerManagement),
-    loginTimeoutMs: typeof input.loginTimeoutMs === "number" && Number.isFinite(input.loginTimeoutMs) ? Math.max(1e3, input.loginTimeoutMs) : 8 * 60 * 1e3
+    loginTimeoutMs: typeof input.loginTimeoutMs === "number" && Number.isFinite(input.loginTimeoutMs) ? Math.max(1e3, input.loginTimeoutMs) : 8 * 60 * 1e3,
+    initPromptFile: parseInitPromptFile(input.initPromptFile)
   };
 }
 function buildTransportConfig(config, accountIds, stateDir) {
@@ -39972,15 +40037,15 @@ function buildTransportConfig(config, accountIds, stateDir) {
       }
     },
     session: {
-      store: path8.join(stateDir, "sessions")
+      store: path9.join(stateDir, "sessions")
     }
   };
 }
 
 // src/channel-runtime.ts
 import { randomUUID as randomUUID5 } from "node:crypto";
-import fs7 from "node:fs/promises";
-import path9 from "node:path";
+import fs8 from "node:fs/promises";
+import path10 from "node:path";
 var IMAGE_EXTENSION = {
   "image/png": ".png",
   "image/jpeg": ".jpg",
@@ -39989,10 +40054,10 @@ var IMAGE_EXTENSION = {
 };
 function safeRelativeDirectory(input) {
   const segments = (input ?? "inbound").split(/[\\/]+/).filter((segment) => segment && segment !== "." && segment !== "..");
-  return segments.length > 0 ? segments.join(path9.sep) : "inbound";
+  return segments.length > 0 ? segments.join(path10.sep) : "inbound";
 }
 function extensionFor(contentType, originalFilename, bytes) {
-  const fromName = originalFilename ? path9.extname(originalFilename) : "";
+  const fromName = originalFilename ? path10.extname(originalFilename) : "";
   if (/^\.[a-zA-Z0-9]{1,8}$/.test(fromName)) return fromName.toLowerCase();
   if (contentType && IMAGE_EXTENSION[contentType]) return IMAGE_EXTENSION[contentType];
   const sniffed = sniffImageMediaType(bytes);
@@ -40023,15 +40088,15 @@ function createChannelRuntime(options) {
         if (maxBytes !== void 0 && buffer.length > maxBytes) {
           throw new Error(`media exceeds the ${maxBytes}-byte inbound limit`);
         }
-        const directory = path9.join(
+        const directory = path10.join(
           stateDir,
           "media",
           safeRelativeDirectory(subdir)
         );
-        await fs7.mkdir(directory, { recursive: true });
+        await fs8.mkdir(directory, { recursive: true });
         const extension = extensionFor(contentType, originalFilename, buffer);
-        const filePath = path9.join(directory, `${randomUUID5()}${extension}`);
-        await fs7.writeFile(filePath, buffer, { mode: 384 });
+        const filePath = path10.join(directory, `${randomUUID5()}${extension}`);
+        await fs8.writeFile(filePath, buffer, { mode: 384 });
         return { path: filePath };
       }
     },
@@ -40048,7 +40113,7 @@ function createChannelRuntime(options) {
     },
     session: {
       resolveStorePath() {
-        return path9.join(stateDir, "sessions");
+        return path10.join(stateDir, "sessions");
       },
       async recordInboundSession() {
       }
@@ -40107,8 +40172,8 @@ function createChannelRuntime(options) {
 }
 
 // src/vendor/openclaw-weixin/src/auth/accounts.ts
-import fs10 from "node:fs";
-import path14 from "node:path";
+import fs11 from "node:fs";
+import path15 from "node:path";
 
 // src/shims/account-id.ts
 function normalizeAccountId(raw) {
@@ -40117,29 +40182,29 @@ function normalizeAccountId(raw) {
 
 // src/vendor/openclaw-weixin/src/storage/state-dir.ts
 import os from "node:os";
-import path10 from "node:path";
+import path11 from "node:path";
 function resolveStateDir() {
   const explicit = process.env.DSH_WEIXIN_STATE_DIR?.trim();
   if (explicit) return explicit;
-  const dshHome = process.env.DSH_HOME?.trim() || path10.join(os.homedir(), ".dsh");
-  return path10.join(dshHome, "weixin");
+  const dshHome = process.env.DSH_HOME?.trim() || path11.join(os.homedir(), ".dsh");
+  return path11.join(dshHome, "weixin");
 }
 
 // src/vendor/openclaw-weixin/src/messaging/quote-store.ts
 import crypto from "node:crypto";
-import fs9 from "node:fs";
+import fs10 from "node:fs";
 import { createRequire } from "node:module";
-import path13 from "node:path";
+import path14 from "node:path";
 
 // src/vendor/openclaw-weixin/src/util/logger.ts
-import fs8 from "node:fs";
+import fs9 from "node:fs";
 import os2 from "node:os";
-import path12 from "node:path";
+import path13 from "node:path";
 
 // src/shims/temp-path.ts
-import path11 from "node:path";
+import path12 from "node:path";
 function resolvePreferredOpenClawTmpDir() {
-  return path11.join(resolveStateDir(), "tmp");
+  return path12.join(resolveStateDir(), "tmp");
 }
 
 // src/vendor/openclaw-weixin/src/util/logger.ts
@@ -40176,7 +40241,7 @@ function localDateKey(now) {
 }
 function resolveMainLogPath() {
   const dateKey = localDateKey(/* @__PURE__ */ new Date());
-  return path12.join(MAIN_LOG_DIR, `openclaw-${dateKey}.log`);
+  return path13.join(MAIN_LOG_DIR, `openclaw-${dateKey}.log`);
 }
 var logDirEnsured = false;
 function buildLoggerName(accountId) {
@@ -40205,10 +40270,10 @@ function writeLog(level, message, accountId) {
   });
   try {
     if (!logDirEnsured) {
-      fs8.mkdirSync(MAIN_LOG_DIR, { recursive: true });
+      fs9.mkdirSync(MAIN_LOG_DIR, { recursive: true });
       logDirEnsured = true;
     }
-    fs8.appendFileSync(resolveMainLogPath(), `${entry}
+    fs9.appendFileSync(resolveMainLogPath(), `${entry}
 `, "utf-8");
   } catch {
   }
@@ -40299,34 +40364,34 @@ function accountMediaDirName(accountId) {
   return `${readable}-${digest}`;
 }
 function resolveQuoteMediaSubdir(accountId) {
-  return path13.posix.join(QUOTE_MEDIA_SUBDIR, accountMediaDirName(accountId));
+  return path14.posix.join(QUOTE_MEDIA_SUBDIR, accountMediaDirName(accountId));
 }
 function resolveQuoteMediaRoot(storage) {
   if (storage.mode === "custom") {
-    if (!path13.isAbsolute(storage.directory)) {
+    if (!path14.isAbsolute(storage.directory)) {
       throw new Error("quoteCache.mediaStorage.directory must be an absolute path");
     }
-    return path13.resolve(storage.directory);
+    return path14.resolve(storage.directory);
   }
   if (storage.mode === "inbound") {
-    return path13.join(resolveStateDir(), "media", "inbound");
+    return path14.join(resolveStateDir(), "media", "inbound");
   }
-  return path13.join(resolveStateDir(), "media", ...QUOTE_MEDIA_SUBDIR.split("/"));
+  return path14.join(resolveStateDir(), "media", ...QUOTE_MEDIA_SUBDIR.split("/"));
 }
 function assertDirectoryWritable(directory) {
-  const probePath = path13.join(directory, `.openclaw-weixin-write-check-${crypto.randomUUID()}`);
+  const probePath = path14.join(directory, `.openclaw-weixin-write-check-${crypto.randomUUID()}`);
   let fd;
   let created = false;
   try {
-    fd = fs9.openSync(probePath, "wx", 384);
+    fd = fs10.openSync(probePath, "wx", 384);
     created = true;
   } finally {
     try {
-      if (fd !== void 0) fs9.closeSync(fd);
+      if (fd !== void 0) fs10.closeSync(fd);
     } finally {
       if (created) {
         try {
-          fs9.unlinkSync(probePath);
+          fs10.unlinkSync(probePath);
         } catch (err) {
           if (err.code !== "ENOENT") throw err;
         }
@@ -40334,11 +40399,11 @@ function assertDirectoryWritable(directory) {
     }
   }
 }
-function removeUnreferencedMediaFiles(db, directory, mediaRoot = path13.dirname(directory)) {
+function removeUnreferencedMediaFiles(db, directory, mediaRoot = path14.dirname(directory)) {
   try {
-    const mediaRootStat = fs9.lstatSync(mediaRoot);
+    const mediaRootStat = fs10.lstatSync(mediaRoot);
     if (!mediaRootStat.isDirectory() || mediaRootStat.isSymbolicLink()) return;
-    const directoryStat = fs9.lstatSync(directory);
+    const directoryStat = fs10.lstatSync(directory);
     if (!directoryStat.isDirectory() || directoryStat.isSymbolicLink()) return;
   } catch (err) {
     if (err.code === "ENOENT") return;
@@ -40349,13 +40414,13 @@ function removeUnreferencedMediaFiles(db, directory, mediaRoot = path13.dirname(
     `SELECT 1 AS found FROM ${mediaReferenceTable(db)} WHERE media_path = ? LIMIT 1`
   );
   const visit = (currentDirectory) => {
-    for (const entry of fs9.readdirSync(currentDirectory, { withFileTypes: true })) {
-      const fullPath = path13.join(currentDirectory, entry.name);
+    for (const entry of fs10.readdirSync(currentDirectory, { withFileTypes: true })) {
+      const fullPath = path14.join(currentDirectory, entry.name);
       if (entry.isDirectory()) {
         visit(fullPath);
       } else if (entry.isFile() && !activeMediaPaths.has(fullPath) && !isReferenced.get(fullPath)) {
         try {
-          fs9.unlinkSync(fullPath);
+          fs10.unlinkSync(fullPath);
         } catch (err) {
           if (err.code !== "ENOENT") {
             logger.warn(
@@ -40369,7 +40434,7 @@ function removeUnreferencedMediaFiles(db, directory, mediaRoot = path13.dirname(
   try {
     visit(directory);
     try {
-      fs9.rmdirSync(directory);
+      fs10.rmdirSync(directory);
     } catch (err) {
       if (!["ENOENT", "ENOTEMPTY"].includes(err.code ?? "")) {
         throw err;
@@ -40380,11 +40445,11 @@ function removeUnreferencedMediaFiles(db, directory, mediaRoot = path13.dirname(
   }
 }
 function resolveConfiguredCustomMediaRoot() {
-  const configPath = process.env.OPENCLAW_CONFIG?.trim() || path13.join(resolveStateDir(), "openclaw.json");
+  const configPath = process.env.OPENCLAW_CONFIG?.trim() || path14.join(resolveStateDir(), "openclaw.json");
   try {
-    const config = JSON.parse(fs9.readFileSync(configPath, "utf8"));
+    const config = JSON.parse(fs10.readFileSync(configPath, "utf8"));
     const storage = config.channels?.["openclaw-weixin"]?.quoteCache?.mediaStorage;
-    return storage?.mode === "custom" && path13.isAbsolute(storage.directory) ? path13.resolve(storage.directory) : null;
+    return storage?.mode === "custom" && path14.isAbsolute(storage.directory) ? path14.resolve(storage.directory) : null;
   } catch (err) {
     if (err.code !== "ENOENT") {
       logger.warn(
@@ -40453,26 +40518,26 @@ var QuoteStore = class _QuoteStore {
     let db;
     try {
       const sqlite = await import("node:sqlite");
-      const rootDir = params.rootDir ?? path13.join(resolveStateDir(), "openclaw-weixin");
+      const rootDir = params.rootDir ?? path14.join(resolveStateDir(), "openclaw-weixin");
       initializationStep = "resolving Quote Cache media storage";
       const mediaRoot = params.mediaRoot ?? resolveQuoteMediaRoot(params.policy.mediaStorage);
       initializationStep = "creating Quote Cache storage directories";
-      fs9.mkdirSync(rootDir, { recursive: true, mode: 448 });
+      fs10.mkdirSync(rootDir, { recursive: true, mode: 448 });
       try {
-        fs9.chmodSync(rootDir, 448);
+        fs10.chmodSync(rootDir, 448);
       } catch {
       }
       if (params.policy.mediaStorage.mode !== "inbound") {
-        fs9.mkdirSync(mediaRoot, { recursive: true, mode: 448 });
+        fs10.mkdirSync(mediaRoot, { recursive: true, mode: 448 });
         if (params.policy.mediaStorage.mode === "managed") {
           try {
-            fs9.chmodSync(mediaRoot, 448);
+            fs10.chmodSync(mediaRoot, 448);
           } catch {
           }
         }
         if (params.policy.mediaStorage.mode === "custom") {
           initializationStep = "checking custom media directory write access";
-          const mediaRootStat = fs9.lstatSync(mediaRoot);
+          const mediaRootStat = fs10.lstatSync(mediaRoot);
           if (!mediaRootStat.isDirectory() || mediaRootStat.isSymbolicLink()) {
             throw new Error("custom media directory must be a real directory, not a symlink");
           }
@@ -40480,11 +40545,11 @@ var QuoteStore = class _QuoteStore {
         }
       }
       initializationStep = "opening Quote Cache SQLite database";
-      const dbPath = path13.join(rootDir, "ref-messages.sqlite");
+      const dbPath = path14.join(rootDir, "ref-messages.sqlite");
       const openedDb = new sqlite.DatabaseSync(dbPath);
       db = openedDb;
       try {
-        fs9.chmodSync(dbPath, 384);
+        fs10.chmodSync(dbPath, 384);
       } catch {
       }
       return new _QuoteStore(openedDb, mediaRoot, params.policy, dbPath);
@@ -40518,19 +40583,19 @@ var QuoteStore = class _QuoteStore {
     if (maxBytes !== void 0 && buffer.length > maxBytes) {
       throw new Error(`media exceeds maximum size of ${maxBytes} bytes`);
     }
-    const accountDir = path13.join(this.mediaRoot, accountMediaDirName(accountId));
-    await fs9.promises.mkdir(accountDir, { recursive: true, mode: 448 });
+    const accountDir = path14.join(this.mediaRoot, accountMediaDirName(accountId));
+    await fs10.promises.mkdir(accountDir, { recursive: true, mode: 448 });
     if (this.mediaStorage.mode === "managed") {
       try {
-        await fs9.promises.chmod(accountDir, 448);
+        await fs10.promises.chmod(accountDir, 448);
       } catch {
       }
     }
-    const safeName = originalFilename ? path13.basename(originalFilename).replace(/[^a-zA-Z0-9._-]+/g, "_") : "media";
-    const ext = path13.extname(safeName).slice(0, 16) || mediaFileExtension(buffer, _contentType);
-    const filePath = path13.join(accountDir, `${crypto.randomUUID()}${ext}`);
+    const safeName = originalFilename ? path14.basename(originalFilename).replace(/[^a-zA-Z0-9._-]+/g, "_") : "media";
+    const ext = path14.extname(safeName).slice(0, 16) || mediaFileExtension(buffer, _contentType);
+    const filePath = path14.join(accountDir, `${crypto.randomUUID()}${ext}`);
     retain?.(filePath);
-    await fs9.promises.writeFile(filePath, buffer, { flag: "wx", mode: 384 });
+    await fs10.promises.writeFile(filePath, buffer, { flag: "wx", mode: 384 });
     return { path: filePath };
   }
   /** Protect paths from write start until the caller releases this entire turn. */
@@ -40539,7 +40604,7 @@ var QuoteStore = class _QuoteStore {
     let released = false;
     const retain = (filePath) => {
       if (released) throw new Error("media lease has been released");
-      const absolutePath = path13.resolve(filePath);
+      const absolutePath = path14.resolve(filePath);
       if (paths.has(absolutePath)) return;
       paths.add(absolutePath);
       activeMediaPaths.set(absolutePath, (activeMediaPaths.get(absolutePath) ?? 0) + 1);
@@ -40592,7 +40657,7 @@ var QuoteStore = class _QuoteStore {
       for (const [filePath] of candidates) {
         if (!referenced.get(filePath)) {
           try {
-            fs9.unlinkSync(filePath);
+            fs10.unlinkSync(filePath);
           } catch (error) {
             if (error.code !== "ENOENT") throw error;
           }
@@ -40760,7 +40825,7 @@ var QuoteStore = class _QuoteStore {
     if (this.mediaStorage.mode !== "inbound") {
       removeUnreferencedMediaFiles(
         this.db,
-        path13.join(this.mediaRoot, accountMediaDirName(accountId)),
+        path14.join(this.mediaRoot, accountMediaDirName(accountId)),
         this.mediaRoot
       );
     }
@@ -40774,41 +40839,41 @@ var QuoteStore = class _QuoteStore {
     if (this.mediaStorage.mode === "inbound") {
       let stat;
       try {
-        stat = await fs9.promises.stat(sourcePath);
+        stat = await fs10.promises.stat(sourcePath);
       } catch {
       }
       return {
-        path: path13.resolve(sourcePath),
+        path: path14.resolve(sourcePath),
         owned: false,
         ...mime ? { mime } : {},
-        ...stat?.isFile() ? { name: path13.basename(sourcePath), size: stat.size } : {}
+        ...stat?.isFile() ? { name: path14.basename(sourcePath), size: stat.size } : {}
       };
     }
-    const resolvedSourcePath = path13.resolve(sourcePath);
+    const resolvedSourcePath = path14.resolve(sourcePath);
     try {
-      const accountDir = path13.join(this.mediaRoot, accountMediaDirName(accountId));
-      const canonicalRoot = await fs9.promises.realpath(accountDir).catch(() => path13.resolve(accountDir));
-      const canonicalSource = await fs9.promises.realpath(sourcePath);
-      const stat = await fs9.promises.stat(canonicalSource);
+      const accountDir = path14.join(this.mediaRoot, accountMediaDirName(accountId));
+      const canonicalRoot = await fs10.promises.realpath(accountDir).catch(() => path14.resolve(accountDir));
+      const canonicalSource = await fs10.promises.realpath(sourcePath);
+      const stat = await fs10.promises.stat(canonicalSource);
       if (!stat.isFile()) {
         return { path: resolvedSourcePath, owned: false, ...mime ? { mime } : {} };
       }
-      const relative = path13.relative(canonicalRoot, canonicalSource);
-      if (!relative || relative.startsWith("..") || path13.isAbsolute(relative)) {
+      const relative = path14.relative(canonicalRoot, canonicalSource);
+      if (!relative || relative.startsWith("..") || path14.isAbsolute(relative)) {
         return {
           path: resolvedSourcePath,
           owned: false,
           ...mime ? { mime } : {},
-          name: path13.basename(canonicalSource),
+          name: path14.basename(canonicalSource),
           size: stat.size
         };
       }
       if (stat.size > this.policy.maxSingleMediaBytes) return null;
       return {
-        path: path13.resolve(sourcePath),
+        path: path14.resolve(sourcePath),
         owned: true,
         ...mime ? { mime } : {},
-        name: path13.basename(canonicalSource),
+        name: path14.basename(canonicalSource),
         size: stat.size
       };
     } catch {
@@ -40921,7 +40986,7 @@ var QuoteStore = class _QuoteStore {
     const row = this.db.prepare("SELECT 1 AS found FROM quote_media_refs WHERE media_path = ? LIMIT 1").get(mediaPath);
     if (row?.found) return;
     try {
-      fs9.unlinkSync(mediaPath);
+      fs10.unlinkSync(mediaPath);
     } catch (err) {
       if (err.code !== "ENOENT") {
         logger.warn(`quote cache: failed to remove media path=${mediaPath}: ${String(err)}`);
@@ -40931,7 +40996,7 @@ var QuoteStore = class _QuoteStore {
   pruneOrphanMediaFiles(accounts) {
     if (this.mediaStorage.mode === "inbound") return;
     try {
-      const mediaRootStat = fs9.lstatSync(this.mediaRoot);
+      const mediaRootStat = fs10.lstatSync(this.mediaRoot);
       if (!mediaRootStat.isDirectory() || mediaRootStat.isSymbolicLink()) return;
     } catch (err) {
       if (err.code === "ENOENT") return;
@@ -40941,8 +41006,8 @@ var QuoteStore = class _QuoteStore {
       this.db.prepare("SELECT DISTINCT media_path FROM quote_media_refs WHERE media_path IS NOT NULL").all().map((row) => row.media_path)
     );
     const visit = (dir) => {
-      for (const entry of fs9.readdirSync(dir, { withFileTypes: true })) {
-        const fullPath = path13.join(dir, entry.name);
+      for (const entry of fs10.readdirSync(dir, { withFileTypes: true })) {
+        const fullPath = path14.join(dir, entry.name);
         if (entry.isDirectory()) visit(fullPath);
         else if (entry.isFile() && !known.has(fullPath)) {
           if (this.isMediaActive(fullPath)) {
@@ -40950,16 +41015,16 @@ var QuoteStore = class _QuoteStore {
             continue;
           }
           try {
-            fs9.unlinkSync(fullPath);
+            fs10.unlinkSync(fullPath);
           } catch {
           }
         }
       }
     };
     for (const accountId of accounts) {
-      const accountDir = path13.join(this.mediaRoot, accountMediaDirName(accountId));
+      const accountDir = path14.join(this.mediaRoot, accountMediaDirName(accountId));
       try {
-        const accountStat = fs9.lstatSync(accountDir);
+        const accountStat = fs10.lstatSync(accountDir);
         if (accountStat.isDirectory() && !accountStat.isSymbolicLink()) visit(accountDir);
       } catch (err) {
         if (err.code !== "ENOENT") throw err;
@@ -41026,10 +41091,10 @@ function deleteQuoteCacheForAccount(accountId) {
     activeStore.deleteAccount(accountId);
     return;
   }
-  const rootDir = path13.join(resolveStateDir(), "openclaw-weixin");
+  const rootDir = path14.join(resolveStateDir(), "openclaw-weixin");
   const mediaRoot = resolveQuoteMediaRoot({ mode: "managed" });
-  const dbPath = path13.join(rootDir, "ref-messages.sqlite");
-  if (!fs9.existsSync(dbPath)) return;
+  const dbPath = path14.join(rootDir, "ref-messages.sqlite");
+  if (!fs10.existsSync(dbPath)) return;
   try {
     const require2 = createRequire(import.meta.url);
     const sqlite = require2("node:sqlite");
@@ -41050,7 +41115,7 @@ function deleteQuoteCacheForAccount(accountId) {
         pendingOwnedMediaPaths.set(mediaPath, dbPath);
       } else if (!remaining?.found) {
         try {
-          fs9.unlinkSync(mediaPath);
+          fs10.unlinkSync(mediaPath);
         } catch (err) {
           if (err.code !== "ENOENT") {
             logger.warn(`quote cache: failed to remove media path=${mediaPath}: ${String(err)}`);
@@ -41060,20 +41125,20 @@ function deleteQuoteCacheForAccount(accountId) {
     }
     removeUnreferencedMediaFiles(
       db,
-      path13.join(mediaRoot, accountMediaDirName(accountId)),
+      path14.join(mediaRoot, accountMediaDirName(accountId)),
       mediaRoot
     );
-    const legacyMediaRoot = path13.join(rootDir, "ref-media");
+    const legacyMediaRoot = path14.join(rootDir, "ref-media");
     removeUnreferencedMediaFiles(
       db,
-      path13.join(legacyMediaRoot, accountMediaDirName(accountId)),
+      path14.join(legacyMediaRoot, accountMediaDirName(accountId)),
       legacyMediaRoot
     );
     const customMediaRoot = resolveConfiguredCustomMediaRoot();
     if (customMediaRoot) {
       removeUnreferencedMediaFiles(
         db,
-        path13.join(customMediaRoot, accountMediaDirName(accountId)),
+        path14.join(customMediaRoot, accountMediaDirName(accountId)),
         customMediaRoot
       );
     }
@@ -41100,16 +41165,16 @@ function deriveRawAccountId(normalizedId) {
   return void 0;
 }
 function resolveWeixinStateDir() {
-  return path14.join(resolveStateDir(), "openclaw-weixin");
+  return path15.join(resolveStateDir(), "openclaw-weixin");
 }
 function resolveAccountIndexPath() {
-  return path14.join(resolveWeixinStateDir(), "accounts.json");
+  return path15.join(resolveWeixinStateDir(), "accounts.json");
 }
 function listIndexedWeixinAccountIds() {
   const filePath = resolveAccountIndexPath();
   try {
-    if (!fs10.existsSync(filePath)) return [];
-    const raw = fs10.readFileSync(filePath, "utf-8");
+    if (!fs11.existsSync(filePath)) return [];
+    const raw = fs11.readFileSync(filePath, "utf-8");
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return parsed.filter((id) => typeof id === "string" && id.trim() !== "");
@@ -41119,17 +41184,17 @@ function listIndexedWeixinAccountIds() {
 }
 function registerWeixinAccountId(accountId) {
   const dir = resolveWeixinStateDir();
-  fs10.mkdirSync(dir, { recursive: true });
+  fs11.mkdirSync(dir, { recursive: true });
   const existing = listIndexedWeixinAccountIds();
   if (existing.includes(accountId)) return;
   const updated = [...existing, accountId];
-  fs10.writeFileSync(resolveAccountIndexPath(), JSON.stringify(updated, null, 2), "utf-8");
+  fs11.writeFileSync(resolveAccountIndexPath(), JSON.stringify(updated, null, 2), "utf-8");
 }
 function unregisterWeixinAccountId(accountId) {
   const existing = listIndexedWeixinAccountIds();
   const updated = existing.filter((id) => id !== accountId);
   if (updated.length !== existing.length) {
-    fs10.writeFileSync(resolveAccountIndexPath(), JSON.stringify(updated, null, 2), "utf-8");
+    fs11.writeFileSync(resolveAccountIndexPath(), JSON.stringify(updated, null, 2), "utf-8");
   }
 }
 function clearStaleAccountsForUserId(currentAccountId, userId, onClearContextTokens) {
@@ -41149,21 +41214,21 @@ function clearStaleAccountsForUserId(currentAccountId, userId, onClearContextTok
   }
 }
 function resolveAccountsDir() {
-  return path14.join(resolveWeixinStateDir(), "accounts");
+  return path15.join(resolveWeixinStateDir(), "accounts");
 }
 function resolveAccountPath(accountId) {
-  return path14.join(resolveAccountsDir(), `${accountId}.json`);
+  return path15.join(resolveAccountsDir(), `${accountId}.json`);
 }
 function loadLegacyToken() {
-  const legacyPath = path14.join(
+  const legacyPath = path15.join(
     resolveStateDir(),
     "credentials",
     "openclaw-weixin",
     "credentials.json"
   );
   try {
-    if (!fs10.existsSync(legacyPath)) return void 0;
-    const raw = fs10.readFileSync(legacyPath, "utf-8");
+    if (!fs11.existsSync(legacyPath)) return void 0;
+    const raw = fs11.readFileSync(legacyPath, "utf-8");
     const parsed = JSON.parse(raw);
     return typeof parsed.token === "string" ? parsed.token : void 0;
   } catch {
@@ -41172,8 +41237,8 @@ function loadLegacyToken() {
 }
 function readAccountFile(filePath) {
   try {
-    if (fs10.existsSync(filePath)) {
-      return JSON.parse(fs10.readFileSync(filePath, "utf-8"));
+    if (fs11.existsSync(filePath)) {
+      return JSON.parse(fs11.readFileSync(filePath, "utf-8"));
     }
   } catch {
   }
@@ -41193,7 +41258,7 @@ function loadWeixinAccount(accountId) {
 }
 function saveWeixinAccount(accountId, update) {
   const dir = resolveAccountsDir();
-  fs10.mkdirSync(dir, { recursive: true });
+  fs11.mkdirSync(dir, { recursive: true });
   const existing = loadWeixinAccount(accountId) ?? {};
   const token = update.token?.trim() || existing.token;
   const baseUrl = update.baseUrl?.trim() || existing.baseUrl;
@@ -41204,9 +41269,9 @@ function saveWeixinAccount(accountId, update) {
     ...userId ? { userId } : {}
   };
   const filePath = resolveAccountPath(accountId);
-  fs10.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
+  fs11.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
   try {
-    fs10.chmodSync(filePath, 384);
+    fs11.chmodSync(filePath, 384);
   } catch {
   }
 }
@@ -41220,7 +41285,7 @@ function clearWeixinAccount(accountId) {
   ];
   for (const file of accountFiles) {
     try {
-      fs10.unlinkSync(path14.join(dir, file));
+      fs11.unlinkSync(path15.join(dir, file));
     } catch {
     }
   }
@@ -41228,18 +41293,18 @@ function clearWeixinAccount(accountId) {
 function resolveConfigPath() {
   const envPath = process.env.OPENCLAW_CONFIG?.trim();
   if (envPath) return envPath;
-  return path14.join(resolveStateDir(), "openclaw.json");
+  return path15.join(resolveStateDir(), "openclaw.json");
 }
 var cachedRouteTagSection;
 function loadRouteTagSection() {
   if (cachedRouteTagSection !== void 0) return cachedRouteTagSection;
   try {
     const configPath = resolveConfigPath();
-    if (!fs10.existsSync(configPath)) {
+    if (!fs11.existsSync(configPath)) {
       cachedRouteTagSection = null;
       return null;
     }
-    const raw = fs10.readFileSync(configPath, "utf-8");
+    const raw = fs11.readFileSync(configPath, "utf-8");
     const cfg = JSON.parse(raw);
     const channels = cfg.channels;
     const section = channels?.["openclaw-weixin"] ?? null;
@@ -41325,9 +41390,9 @@ function resolveWeixinAccount(cfg, accountId) {
 
 // src/vendor/openclaw-weixin/src/api/api.ts
 import crypto2 from "node:crypto";
-import fs11 from "node:fs";
-import path15 from "node:path";
-import { fileURLToPath } from "node:url";
+import fs12 from "node:fs";
+import path16 from "node:path";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
 
 // src/vendor/openclaw-weixin/src/auth/route-tag.ts
 function cradleHostname(routeTag) {
@@ -41381,26 +41446,26 @@ function isOwnPackageJson(parsed) {
 function readPackageJsonFromDir(startDir) {
   try {
     let dir = startDir;
-    const { root } = path15.parse(dir);
+    const { root } = path16.parse(dir);
     while (dir && dir !== root) {
-      const candidate2 = path15.join(dir, "package.json");
-      if (fs11.existsSync(candidate2)) {
+      const candidate2 = path16.join(dir, "package.json");
+      if (fs12.existsSync(candidate2)) {
         try {
-          const parsed = JSON.parse(fs11.readFileSync(candidate2, "utf-8"));
+          const parsed = JSON.parse(fs12.readFileSync(candidate2, "utf-8"));
           if (isOwnPackageJson(parsed)) {
             return parsed;
           }
         } catch {
         }
       }
-      dir = path15.dirname(dir);
+      dir = path16.dirname(dir);
     }
   } catch {
   }
   return {};
 }
 function readPackageJson() {
-  return readPackageJsonFromDir(path15.dirname(fileURLToPath(import.meta.url)));
+  return readPackageJsonFromDir(path16.dirname(fileURLToPath2(import.meta.url)));
 }
 var pkg = readPackageJson();
 var CHANNEL_VERSION = pkg.version ?? "unknown";
@@ -41831,8 +41896,8 @@ async function notifyStart(params) {
 }
 
 // src/vendor/openclaw-weixin/src/messaging/inbound.ts
-import fs12 from "node:fs";
-import path16 from "node:path";
+import fs13 from "node:fs";
+import path17 from "node:path";
 
 // src/vendor/openclaw-weixin/src/util/random.ts
 import crypto3 from "node:crypto";
@@ -41919,7 +41984,7 @@ function contextTokenKey(accountId, userId) {
   return `${accountId}:${userId}`;
 }
 function resolveContextTokenFilePath(accountId) {
-  return path16.join(
+  return path17.join(
     resolveStateDir(),
     "openclaw-weixin",
     "accounts",
@@ -41936,9 +42001,9 @@ function persistContextTokens(accountId) {
   }
   const filePath = resolveContextTokenFilePath(accountId);
   try {
-    const dir = path16.dirname(filePath);
-    fs12.mkdirSync(dir, { recursive: true });
-    fs12.writeFileSync(filePath, JSON.stringify(tokens, null, 0), "utf-8");
+    const dir = path17.dirname(filePath);
+    fs13.mkdirSync(dir, { recursive: true });
+    fs13.writeFileSync(filePath, JSON.stringify(tokens, null, 0), "utf-8");
   } catch (err) {
     logger.warn(`persistContextTokens: failed to write ${filePath}: ${String(err)}`);
   }
@@ -41946,8 +42011,8 @@ function persistContextTokens(accountId) {
 function restoreContextTokens(accountId) {
   const filePath = resolveContextTokenFilePath(accountId);
   try {
-    if (!fs12.existsSync(filePath)) return;
-    const raw = fs12.readFileSync(filePath, "utf-8");
+    if (!fs13.existsSync(filePath)) return;
+    const raw = fs13.readFileSync(filePath, "utf-8");
     const tokens = JSON.parse(raw);
     let count = 0;
     for (const [userId, token] of Object.entries(tokens)) {
@@ -41970,7 +42035,7 @@ function clearContextTokensForAccount(accountId) {
   }
   const filePath = resolveContextTokenFilePath(accountId);
   try {
-    if (fs12.existsSync(filePath)) fs12.unlinkSync(filePath);
+    if (fs13.existsSync(filePath)) fs13.unlinkSync(filePath);
   } catch (err) {
     logger.warn(`clearContextTokensForAccount: failed to remove ${filePath}: ${String(err)}`);
   }
@@ -42171,9 +42236,9 @@ function resolveStoredQuoteContext(ctx, msg, accountId, store = getQuoteStore())
     }
   }
   const attachments = record.media ?? [record];
-  const available = attachments.filter((item2) => item2.mediaPath && fs12.existsSync(item2.mediaPath));
+  const available = attachments.filter((item2) => item2.mediaPath && fs13.existsSync(item2.mediaPath));
   const expired = attachments.filter(
-    (item2) => (!item2.mediaPath || !fs12.existsSync(item2.mediaPath)) && (item2.mediaMime || item2.mediaName || item2.mediaPath)
+    (item2) => (!item2.mediaPath || !fs13.existsSync(item2.mediaPath)) && (item2.mediaMime || item2.mediaName || item2.mediaPath)
   );
   if (expired.length) {
     const labels = expired.map((item2) => expiredMediaLabel(item2.mediaMime, item2.mediaName)).join("\n");
@@ -42208,7 +42273,7 @@ ${labels}` : labels;
         "Quoted attachment tool access:",
         JSON.stringify({
           message_id: referenceId,
-          original_filename: item2.mediaName ?? path16.basename(item2.mediaPath),
+          original_filename: item2.mediaName ?? path17.basename(item2.mediaPath),
           managed_source_path: item2.mediaPath,
           workspace_directory: "media/inbound/"
         }),
@@ -42306,13 +42371,13 @@ function getRemainingPauseMs(accountId) {
 }
 
 // src/vendor/openclaw-weixin/src/messaging/process-message.ts
-import path20 from "node:path";
+import path21 from "node:path";
 import { randomUUID as randomUUID7 } from "node:crypto";
 
 // src/vendor/openclaw-weixin/src/cdn/upload.ts
 import crypto5 from "node:crypto";
-import fs13 from "node:fs/promises";
-import path17 from "node:path";
+import fs14 from "node:fs/promises";
+import path18 from "node:path";
 
 // src/vendor/openclaw-weixin/src/cdn/aes-ecb.ts
 import { createCipheriv, createDecipheriv } from "node:crypto";
@@ -42516,18 +42581,18 @@ async function downloadRemoteImageToTemp(url, destDir, options = {}) {
     "remote media"
   );
   logger.debug(`downloadRemoteImageToTemp: downloaded ${buf.length} bytes`);
-  await fs13.mkdir(destDir, { recursive: true });
+  await fs14.mkdir(destDir, { recursive: true });
   const ext = getExtensionFromContentTypeOrUrl(res.headers.get("content-type"), url);
   const name2 = tempFileName("weixin-remote", ext);
-  const filePath = path17.join(destDir, name2);
-  await fs13.writeFile(filePath, buf);
+  const filePath = path18.join(destDir, name2);
+  await fs14.writeFile(filePath, buf);
   logger.debug(`downloadRemoteImageToTemp: saved to ${filePath} ext=${ext}`);
   return filePath;
 }
 async function uploadMediaToCdn(params) {
   const { filePath, toUserId, opts, cdnBaseUrl, mediaType, label } = params;
   opts.abortSignal?.throwIfAborted();
-  const plaintext = await fs13.readFile(filePath, { signal: opts.abortSignal });
+  const plaintext = await fs14.readFile(filePath, { signal: opts.abortSignal });
   const rawsize = plaintext.length;
   const rawfilemd5 = crypto5.createHash("md5").update(plaintext).digest("hex");
   const filesize = aesEcbPaddedSize(rawsize);
@@ -42610,14 +42675,14 @@ function resolveErrorNoticesEnabled(cfg) {
 }
 
 // src/vendor/openclaw-weixin/src/messaging/debug-mode.ts
-import fs14 from "node:fs";
-import path18 from "node:path";
+import fs15 from "node:fs";
+import path19 from "node:path";
 function resolveDebugModePath() {
-  return path18.join(resolveStateDir(), "openclaw-weixin", "debug-mode.json");
+  return path19.join(resolveStateDir(), "openclaw-weixin", "debug-mode.json");
 }
 function loadState() {
   try {
-    const raw = fs14.readFileSync(resolveDebugModePath(), "utf-8");
+    const raw = fs15.readFileSync(resolveDebugModePath(), "utf-8");
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed.accounts === "object") return parsed;
   } catch {
@@ -42626,8 +42691,8 @@ function loadState() {
 }
 function saveState(state) {
   const filePath = resolveDebugModePath();
-  fs14.mkdirSync(path18.dirname(filePath), { recursive: true });
-  fs14.writeFileSync(filePath, JSON.stringify(state, null, 2), "utf-8");
+  fs15.mkdirSync(path19.dirname(filePath), { recursive: true });
+  fs15.writeFileSync(filePath, JSON.stringify(state, null, 2), "utf-8");
 }
 function toggleDebugMode(accountId) {
   const state = loadState();
@@ -43407,7 +43472,7 @@ function emitWeixinMessageSent(params) {
 }
 
 // src/vendor/openclaw-weixin/src/messaging/send-media.ts
-import path19 from "node:path";
+import path20 from "node:path";
 async function sendWeixinMediaFile(params) {
   const { filePath, to, text, opts, cdnBaseUrl } = params;
   const mime = getMimeFromFilename(filePath);
@@ -43444,7 +43509,7 @@ async function sendWeixinMediaFile(params) {
     );
     return sendImageMessageWeixin({ to, text, uploaded: uploaded2, opts, filePath, mediaMime: mime });
   }
-  const fileName = path19.basename(filePath);
+  const fileName = path20.basename(filePath);
   logger.info(
     `[weixin] sendWeixinMediaFile: uploading file attachment filePath=${filePath} name=${fileName} to=${to}`
   );
@@ -44100,7 +44165,7 @@ async function handleSlashCommand(content, ctx, receivedAt, eventTimestamp) {
 }
 
 // src/vendor/openclaw-weixin/src/messaging/process-message.ts
-var MEDIA_OUTBOUND_TEMP_DIR = path20.join(
+var MEDIA_OUTBOUND_TEMP_DIR = path21.join(
   resolvePreferredOpenClawTmpDir(),
   "weixin/media/outbound-temp"
 );
@@ -44410,8 +44475,8 @@ async function processOneMessage(full, deps) {
             if (!mediaUrl.includes("://") || mediaUrl.startsWith("file://")) {
               if (mediaUrl.startsWith("file://")) {
                 filePath = new URL(mediaUrl).pathname;
-              } else if (!path20.isAbsolute(mediaUrl)) {
-                filePath = path20.resolve(mediaUrl);
+              } else if (!path21.isAbsolute(mediaUrl)) {
+                filePath = path21.resolve(mediaUrl);
                 logger.debug(`outbound: resolved relative path ${mediaUrl} -> ${filePath}`);
               } else {
                 filePath = mediaUrl;
@@ -44662,16 +44727,16 @@ ${debugTrace.join("\n")}`;
 }
 
 // src/vendor/openclaw-weixin/src/storage/sync-buf.ts
-import fs15 from "node:fs";
-import path21 from "node:path";
+import fs16 from "node:fs";
+import path22 from "node:path";
 function resolveAccountsDir2() {
-  return path21.join(resolveStateDir(), "openclaw-weixin", "accounts");
+  return path22.join(resolveStateDir(), "openclaw-weixin", "accounts");
 }
 function getSyncBufFilePath(accountId) {
-  return path21.join(resolveAccountsDir2(), `${accountId}.sync.json`);
+  return path22.join(resolveAccountsDir2(), `${accountId}.sync.json`);
 }
 function getLegacySyncBufDefaultJsonPath() {
-  return path21.join(
+  return path22.join(
     resolveStateDir(),
     "agents",
     "default",
@@ -44682,7 +44747,7 @@ function getLegacySyncBufDefaultJsonPath() {
 }
 function readSyncBufFile(filePath) {
   try {
-    const raw = fs15.readFileSync(filePath, "utf-8");
+    const raw = fs16.readFileSync(filePath, "utf-8");
     const data = JSON.parse(raw);
     if (typeof data.get_updates_buf === "string") {
       return data.get_updates_buf;
@@ -44694,10 +44759,10 @@ function readSyncBufFile(filePath) {
 function loadGetUpdatesBuf(filePath) {
   const value = readSyncBufFile(filePath);
   if (value !== void 0) return value;
-  const accountId = path21.basename(filePath, ".sync.json");
+  const accountId = path22.basename(filePath, ".sync.json");
   const rawId = deriveRawAccountId(accountId);
   if (rawId) {
-    const compatPath = path21.join(resolveAccountsDir2(), `${rawId}.sync.json`);
+    const compatPath = path22.join(resolveAccountsDir2(), `${rawId}.sync.json`);
     const compatValue = readSyncBufFile(compatPath);
     if (compatValue !== void 0) return compatValue;
   }
@@ -44705,8 +44770,8 @@ function loadGetUpdatesBuf(filePath) {
 }
 
 // src/vendor/openclaw-weixin/src/storage/inbound-journal.ts
-import fs16 from "node:fs";
-import path22 from "node:path";
+import fs17 from "node:fs";
+import path23 from "node:path";
 import { randomUUID as randomUUID8 } from "node:crypto";
 var RECENT_MESSAGE_LIMIT = 1e4;
 var InboundJournalError = class extends Error {
@@ -44721,7 +44786,7 @@ var InboundJournal = class {
     this.filePath = filePath;
     let saved;
     try {
-      saved = JSON.parse(fs16.readFileSync(filePath, "utf8"));
+      saved = JSON.parse(fs17.readFileSync(filePath, "utf8"));
     } catch (error) {
       if (error.code !== "ENOENT") throw new InboundJournalError(error);
     }
@@ -44840,33 +44905,33 @@ var InboundJournal = class {
     });
   }
   commit(next) {
-    const dir = path22.dirname(this.filePath);
+    const dir = path23.dirname(this.filePath);
     const temp = `${this.filePath}.${randomUUID8()}.tmp`;
     let fd;
     try {
-      fs16.mkdirSync(dir, { recursive: true, mode: 448 });
-      fd = fs16.openSync(temp, "wx", 384);
-      fs16.writeFileSync(fd, JSON.stringify(next), "utf8");
-      fs16.fsyncSync(fd);
-      fs16.closeSync(fd);
+      fs17.mkdirSync(dir, { recursive: true, mode: 448 });
+      fd = fs17.openSync(temp, "wx", 384);
+      fs17.writeFileSync(fd, JSON.stringify(next), "utf8");
+      fs17.fsyncSync(fd);
+      fs17.closeSync(fd);
       fd = void 0;
-      fs16.renameSync(temp, this.filePath);
+      fs17.renameSync(temp, this.filePath);
       this.data = next;
       if (process.platform !== "win32") {
-        fd = fs16.openSync(dir, "r");
-        fs16.fsyncSync(fd);
-        fs16.closeSync(fd);
+        fd = fs17.openSync(dir, "r");
+        fs17.fsyncSync(fd);
+        fs17.closeSync(fd);
         fd = void 0;
       }
     } catch (error) {
       throw new InboundJournalError(error);
     } finally {
       try {
-        if (fd !== void 0) fs16.closeSync(fd);
+        if (fd !== void 0) fs17.closeSync(fd);
       } catch {
       }
       try {
-        fs16.rmSync(temp, { force: true });
+        fs17.rmSync(temp, { force: true });
       } catch {
       }
     }
@@ -45449,13 +45514,13 @@ var AccountManager = class {
     clearContextTokensForAccount(accountId);
   }
   get stateLocation() {
-    return path23.join(this.stateDir, "openclaw-weixin");
+    return path24.join(this.stateDir, "openclaw-weixin");
   }
 };
 
 // src/log.ts
-import fs17 from "node:fs";
-import path24 from "node:path";
+import fs18 from "node:fs";
+import path25 from "node:path";
 function redactForLog(text) {
   return text.replace(
     /([?&](?:token|qrcode|context_token|api_key|apikey|key|code)=)[^&\s]+/gi,
@@ -45468,8 +45533,8 @@ function makeLogger(base, filePath) {
     const text = `[dsh-wechat-moss] ${message}`;
     if (filePath) {
       try {
-        fs17.mkdirSync(path24.dirname(filePath), { recursive: true });
-        fs17.appendFileSync(
+        fs18.mkdirSync(path25.dirname(filePath), { recursive: true });
+        fs18.appendFileSync(
           filePath,
           `${(/* @__PURE__ */ new Date()).toISOString()} ${level.toUpperCase()} ${redactForLog(message)}
 `,
@@ -46754,9 +46819,9 @@ function loginRoute(login) {
 function apply(ctx, rawConfig) {
   const config = resolveConfig(rawConfig);
   const stateDir = process.env.DSH_WEIXIN_STATE_DIR?.trim() || resolveStateDir();
-  const log = makeLogger(ctx.logger, path25.join(stateDir, "logs", "bridge.log"));
+  const log = makeLogger(ctx.logger, path26.join(stateDir, "logs", "bridge.log"));
   log.info(
-    `WeChat bridge config: workingDirectory=${config.workingDirectory ?? "(DSH default)"}, fileUploadRoots=${config.fileUploadRoots.join(", ") || "(working directory only)"}, auditDirectory=${config.auditDirectory ?? "(disabled)"}, powerManagement=${config.powerManagement.join(", ") || "(disabled)"}, agentTeam=${config.agentTeam}, reasoningEffort=${config.reasoningEffort ?? "off"}, model=${config.botModel ? `${config.botModel.provider}/${config.botModel.model}` : config.followDefaultModel ? "follow DSH default" : "session model"}`
+    `WeChat bridge config: workingDirectory=${config.workingDirectory ?? "(DSH default)"}, fileUploadRoots=${config.fileUploadRoots.join(", ") || "(working directory only)"}, auditDirectory=${config.auditDirectory ?? "(disabled)"}, powerManagement=${config.powerManagement.join(", ") || "(disabled)"}, agentTeam=${config.agentTeam}, initPromptFile=${config.initPromptFile ?? "(disabled)"}, reasoningEffort=${config.reasoningEffort ?? "off"}, model=${config.botModel ? `${config.botModel.provider}/${config.botModel.model}` : config.followDefaultModel ? "follow DSH default" : "session model"}`
   );
   const bridge = new AgentBridge(ctx, config, log, stateDir);
   const accounts = new AccountManager(ctx, config, bridge, log, stateDir);

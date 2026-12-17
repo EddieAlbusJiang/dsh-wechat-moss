@@ -10,8 +10,8 @@ export type BotCommand =
 const COMMAND_USAGE = [
   "- /export [文件名]：导出当前对话历史",
   "- /compact [提示词]：导出并压缩上下文，开启新对话",
-  "- /init [提示词]：开启新对话，可附初始提示词",
-  "- /clear：开启一个空的新对话",
+  "- /init [提示词]：开启新对话，发送初始提示词（initPrompt.md），可再附提示词",
+  "- /clear：开启一个空的新对话（不发送初始提示词）",
   "- /help：列出可用指令",
   "- /echo [内容]：回显内容并附通道耗时",
   "- /toggle-debug：开关全链路耗时统计",

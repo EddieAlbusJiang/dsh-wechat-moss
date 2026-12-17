@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { INIT_PROMPT_FILENAME } from "./init-prompt.js";
 import { POWER_ACTIONS, type PowerAction } from "./power-management.js";
 
 /** Model route dedicated to WeChat turns, independent of DSH's global default. */
@@ -82,6 +83,13 @@ export interface WeixinPluginConfig {
   powerManagement?: string[];
   /** How long a QR login waits for the phone before expiring. */
   loginTimeoutMs?: number;
+  /**
+   * Markdown file whose content is sent as the first message of `/init` to
+   * warm up the new conversation. Relative paths resolve against the plugin
+   * package root. Defaults to `initPrompt.md`; set to null or an empty string
+   * to disable the warm-up.
+   */
+  initPromptFile?: string | null;
 }
 
 export interface ResolvedWeixinConfig {
@@ -103,6 +111,7 @@ export interface ResolvedWeixinConfig {
   auditDirectory?: string;
   powerManagement: PowerAction[];
   loginTimeoutMs: number;
+  initPromptFile: string | null;
 }
 
 export const DEFAULT_TOOLS_DENY = ["ask_user_question", "plugin_manager"];
@@ -166,6 +175,15 @@ function parsePowerManagement(value: unknown): PowerAction[] {
   return actions;
 }
 
+function parseInitPromptFile(value: unknown): string | null {
+  if (value === undefined) return INIT_PROMPT_FILENAME;
+  if (value === null) return null;
+  if (typeof value === "string") return value.trim() || null;
+  throw new Error(
+    "dsh-wechat-moss: config.initPromptFile must be a file path or null",
+  );
+}
+
 export function resolveConfig(raw: unknown): ResolvedWeixinConfig {
   const input = (raw ?? {}) as Record<string, unknown>;
   const string = (key: string): string | undefined => {
@@ -212,6 +230,7 @@ export function resolveConfig(raw: unknown): ResolvedWeixinConfig {
       typeof input.loginTimeoutMs === "number" && Number.isFinite(input.loginTimeoutMs)
         ? Math.max(1000, input.loginTimeoutMs)
         : 8 * 60 * 1000,
+    initPromptFile: parseInitPromptFile(input.initPromptFile),
   };
 }
 

@@ -21,6 +21,7 @@
   "files": [
     "dist",
     "cordis.patch.yml",
+    "initPrompt.md",
     "locale/*.json",
     "docs",
     "icon.svg",
