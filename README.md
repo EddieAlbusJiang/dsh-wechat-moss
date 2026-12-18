@@ -26,7 +26,7 @@
 - 每个微信用户对应一个稳定 DSH Session，重启后下一条消息恢复历史；只处理扫码绑定者本人（`ilink_user_id`）的消息。
 - 新建的微信会话自动命名为 `MOSS-<日期时间>`（如 `MOSS-2026-12-16-12:30:00`），恢复的旧会话保留原标题。
 - 文本交给 DSH Agent；图片在模型支持多模态时作为图片附件传入，否则给出本机路径；其他文件给出本机路径。
-- `botModel` 可固定微信使用的模型，未设置时跟随 DSH 当前默认模型；最终回答按 3500 字符分块发回。
+- `botModel` 可固定微信使用的模型，未设置时跟随 DSH 当前默认模型；每一步的助手输出分别按 3500 字符分块发回，一轮内多步输出会逐条发送。
 - 可选 `agentTeam`：开启后微信 Agent 进入 Agent Teams 模式，可挂子代理协作，默认关闭。
 - 微信会话内提供 `weixin_send_file` 工具，可上传工作目录内的本地文件。
 - Bot 指令 `/export`、`/compact`、`/init`、`/clear`、`/help`；通道层另内置 `/echo`、`/toggle-debug`（见「Bot 指令」）。
@@ -227,7 +227,7 @@ powerManagement:
 - 默认文件名为本地时间（如 `2026-12-15_21-57-53.md`）。
 - 写入工作目录的 `history/`（示例 `D:\WeChatBot\history\weekly-report.md`）；配置 `auditDirectory` 时同步到 `<auditDirectory>/dialogHistory/`。
 - 重名自动追加 `-2`、`-3`，不覆盖旧文件。
-- 记录用户提示词、最终回复、收到的文件和发送的文件；不含思考过程和文件内容。
+- 记录用户提示词、每一步的 DSH 回复、收到的文件和发送的文件；每步回复单独成节，按发生顺序排列；不含思考过程和文件内容。
 - 回复实际写入路径及审计副本路径。
 
 ### `/compact [instruction]`
@@ -287,7 +287,7 @@ powerManagement:
 
 - 仅一对一私聊，不支持群聊。
 - 出站支持文本和 `weixin_send_file` 主动上传的本地文件；不会自动转发 DSH 内部产物或卡片。
-- 不做流式输出；同一账号消息按顺序处理，长回答会阻塞后续消息。
+- 不做 token 级流式输出（一轮内每一步的完整输出会按步骤逐条发送）；同一账号消息按顺序处理，长回答仍会阻塞后续消息。
 - 手机 PIN 在登录页用表单输入，CLI 通过 PIN 文件非交互输入。
 - 依赖 DSH / OpenClaw 内部接口，升级后可能需要更新 vendored 源码与兼容 shim；不保证兼容 `openclaw-weixin` 3.0.0-beta-1 之外的版本。
 
@@ -299,7 +299,7 @@ npm run test
 npm run build
 ```
 
-- 单元测试覆盖 Session ID、消息分块、内容块提取、图片类型识别、配置默认值、登录页渲染、Agent 创建/恢复、权限与审批约束、微信运行时分发。
+- 单元测试覆盖 Session ID、消息分块、内容块提取、图片类型识别、配置默认值、登录页渲染、Agent 创建/恢复、权限与审批约束、多步输出逐条发送与导出、微信运行时分发。
 - 构建产物：`dist/index.js`（DSH Host bundle）、`dist/login-cli.js`（命令行登录）。
 - 方案与调研记录见 `docs/PLAN.md`，行为细节见 `docs/DETAIL.md`。
 

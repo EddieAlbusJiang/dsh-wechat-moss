@@ -17,11 +17,16 @@ export interface HistoryUserMessage {
   files: HistoryFileRecord[];
 }
 
+export interface HistoryAssistantMessage {
+  time?: number;
+  text: string;
+}
+
 export interface HistoryTurn {
   turn: number;
   users: HistoryUserMessage[];
-  assistantText?: string;
-  assistantTime?: number;
+  /** Every visible assistant step output, in event order. */
+  assistantMessages: HistoryAssistantMessage[];
   filesSent: HistoryFileRecord[];
 }
 
@@ -177,8 +182,9 @@ function finishTurn(turn: WorkingTurn): void {
 /**
  * Build the user-visible conversation history from DSH Session events.
  * Reasoning blocks, system reminders, tool-call chatter, and file bytes are
- * deliberately omitted; successful file sends and received attachments are
- * represented by metadata only.
+ * deliberately omitted; every visible assistant step output is kept in order,
+ * and successful file sends and received attachments are represented by
+ * metadata only.
  */
 export async function collectHistoryTurns(events: readonly any[]): Promise<HistoryTurn[]> {
   const ordered = [...events].sort((left, right) => Number(left.seq) - Number(right.seq));
@@ -192,6 +198,7 @@ export async function collectHistoryTurns(events: readonly any[]): Promise<Histo
     current = {
       turn: Number(event?.data?.turn) || counter,
       users: [],
+      assistantMessages: [],
       filesSent: [],
       pendingCalls: new Map(),
     };
@@ -206,6 +213,7 @@ export async function collectHistoryTurns(events: readonly any[]): Promise<Histo
         const turn: WorkingTurn = {
           turn: Number(event.data?.turn) || counter,
           users: [],
+          assistantMessages: [],
           filesSent: [],
           pendingCalls: new Map(),
         };
@@ -224,9 +232,10 @@ export async function collectHistoryTurns(events: readonly any[]): Promise<Histo
         if (!current) break;
         const text = textFromContent(event.data?.message?.content);
         if (text.trim()) {
-          current.assistantText = text;
-          current.assistantTime =
-            typeof event.time === "number" ? event.time : current.assistantTime;
+          current.assistantMessages.push({
+            text,
+            ...(typeof event.time === "number" ? { time: event.time } : {}),
+          });
         }
         break;
       }
@@ -312,8 +321,8 @@ function fileLines(files: readonly HistoryFileRecord[]): string[] {
 
 /**
  * Format one downloadable Markdown document. File contents and reasoning
- * traces are never present; only user prompts, final DSH replies, and transfer
- * metadata are rendered.
+ * traces are never present; only user prompts, every visible DSH step reply,
+ * and transfer metadata are rendered.
  */
 export function renderHistoryMarkdown(
   turns: readonly HistoryTurn[],
@@ -329,7 +338,7 @@ export function renderHistoryMarkdown(
       `- 微信用户：${meta.userId}`,
       `- 对话轮次：${turns.length}`,
       "",
-      "本文档只记录用户提示、DSH 回复和文件收发记录，不包含思考过程或文件内容。",
+      "本文档只记录用户提示、每步 DSH 回复和文件收发记录，不包含思考过程或文件内容。",
     ].join("\n"),
   );
 
@@ -344,15 +353,22 @@ export function renderHistoryMarkdown(
       }
       blocks.push(lines.join("\n"));
     }
-    if (turn.assistantText || turn.filesSent.length > 0) {
-      const lines = [
-        `### DSH${turn.assistantTime === undefined ? "" : ` · ${localDateTime(new Date(turn.assistantTime))}`}`,
-      ];
-      if (turn.assistantText) lines.push(turn.assistantText);
-      if (turn.filesSent.length > 0) {
-        lines.push("**发送文件**", ...fileLines(turn.filesSent));
-      }
-      blocks.push(lines.join("\n"));
+    const assistants = turn.assistantMessages;
+    if (assistants.length > 0) {
+      assistants.forEach((assistant, assistantIndex) => {
+        const lines = [
+          `### DSH${assistant.time === undefined ? "" : ` · ${localDateTime(new Date(assistant.time))}`}`,
+          assistant.text,
+        ];
+        if (assistantIndex === assistants.length - 1 && turn.filesSent.length > 0) {
+          lines.push("**发送文件**", ...fileLines(turn.filesSent));
+        }
+        blocks.push(lines.join("\n"));
+      });
+    } else if (turn.filesSent.length > 0) {
+      blocks.push(
+        ["### DSH", "**发送文件**", ...fileLines(turn.filesSent)].join("\n"),
+      );
     }
   });
 

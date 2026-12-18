@@ -37935,6 +37935,7 @@ async function collectHistoryTurns(events) {
     current = {
       turn: Number(event?.data?.turn) || counter,
       users: [],
+      assistantMessages: [],
       filesSent: [],
       pendingCalls: /* @__PURE__ */ new Map()
     };
@@ -37948,6 +37949,7 @@ async function collectHistoryTurns(events) {
         const turn = {
           turn: Number(event.data?.turn) || counter,
           users: [],
+          assistantMessages: [],
           filesSent: [],
           pendingCalls: /* @__PURE__ */ new Map()
         };
@@ -37966,8 +37968,10 @@ async function collectHistoryTurns(events) {
         if (!current) break;
         const text = textFromContent(event.data?.message?.content);
         if (text.trim()) {
-          current.assistantText = text;
-          current.assistantTime = typeof event.time === "number" ? event.time : current.assistantTime;
+          current.assistantMessages.push({
+            text,
+            ...typeof event.time === "number" ? { time: event.time } : {}
+          });
         }
         break;
       }
@@ -38053,7 +38057,7 @@ function renderHistoryMarkdown(turns, meta) {
       `- \u5FAE\u4FE1\u7528\u6237\uFF1A${meta.userId}`,
       `- \u5BF9\u8BDD\u8F6E\u6B21\uFF1A${turns.length}`,
       "",
-      "\u672C\u6587\u6863\u53EA\u8BB0\u5F55\u7528\u6237\u63D0\u793A\u3001DSH \u56DE\u590D\u548C\u6587\u4EF6\u6536\u53D1\u8BB0\u5F55\uFF0C\u4E0D\u5305\u542B\u601D\u8003\u8FC7\u7A0B\u6216\u6587\u4EF6\u5185\u5BB9\u3002"
+      "\u672C\u6587\u6863\u53EA\u8BB0\u5F55\u7528\u6237\u63D0\u793A\u3001\u6BCF\u6B65 DSH \u56DE\u590D\u548C\u6587\u4EF6\u6536\u53D1\u8BB0\u5F55\uFF0C\u4E0D\u5305\u542B\u601D\u8003\u8FC7\u7A0B\u6216\u6587\u4EF6\u5185\u5BB9\u3002"
     ].join("\n")
   );
   turns.forEach((turn, index) => {
@@ -38067,15 +38071,22 @@ function renderHistoryMarkdown(turns, meta) {
       }
       blocks.push(lines.join("\n"));
     }
-    if (turn.assistantText || turn.filesSent.length > 0) {
-      const lines = [
-        `### DSH${turn.assistantTime === void 0 ? "" : ` \xB7 ${localDateTime(new Date(turn.assistantTime))}`}`
-      ];
-      if (turn.assistantText) lines.push(turn.assistantText);
-      if (turn.filesSent.length > 0) {
-        lines.push("**\u53D1\u9001\u6587\u4EF6**", ...fileLines(turn.filesSent));
-      }
-      blocks.push(lines.join("\n"));
+    const assistants = turn.assistantMessages;
+    if (assistants.length > 0) {
+      assistants.forEach((assistant, assistantIndex) => {
+        const lines = [
+          `### DSH${assistant.time === void 0 ? "" : ` \xB7 ${localDateTime(new Date(assistant.time))}`}`,
+          assistant.text
+        ];
+        if (assistantIndex === assistants.length - 1 && turn.filesSent.length > 0) {
+          lines.push("**\u53D1\u9001\u6587\u4EF6**", ...fileLines(turn.filesSent));
+        }
+        blocks.push(lines.join("\n"));
+      });
+    } else if (turn.filesSent.length > 0) {
+      blocks.push(
+        ["### DSH", "**\u53D1\u9001\u6587\u4EF6**", ...fileLines(turn.filesSent)].join("\n")
+      );
     }
   });
   return `${blocks.join("\n\n")}
@@ -39058,8 +39069,14 @@ ${text}` : text;
       await this.modelSupportsImages(agent)
     );
     if (content.length === 0) throw new Error("the WeChat message has no content");
-    const events = await this.executeAgentTurn(agent, content, delivery);
-    const outcome = collectTurnOutcome(events);
+    let turn;
+    try {
+      turn = await this.executeAgentTurn(agent, content, delivery);
+    } catch (error) {
+      this.powerConfirmations.cancel(record.sessionId);
+      throw error;
+    }
+    const outcome = collectTurnOutcome(turn.events);
     const pendingPower = this.powerConfirmations.get(record.sessionId);
     if (pendingPower) {
       const kind = outcome.reason?.kind;
@@ -39072,7 +39089,7 @@ ${text}` : text;
         return respond(commandReply(pendingPower.prompt));
       }
     }
-    return respond(this.finalAnswer(outcome));
+    return respond(this.finalAnswerForTurn(turn, outcome));
   }
   requestPowerConfirmation(plan, exec) {
     const sessionId = exec?.agent?.session?.id;
@@ -39097,11 +39114,53 @@ ${text}` : text;
     const firstSeq = Number(agent.session.seq);
     const sessionId = String(agent.session.id);
     const events = [];
+    let activeStep;
+    let pendingStep;
+    let deliveredSteps = 0;
+    let deliveryQueue = Promise.resolve();
+    let deliveryError;
+    const flushPendingStep = () => {
+      if (!pendingStep || !delivery) return;
+      const current = pendingStep;
+      pendingStep = void 0;
+      const chunks = chunkText(current.text);
+      if (chunks.length === 0) return;
+      deliveredSteps += 1;
+      const label = `session=${sessionId} turn=${current.turn ?? "?"} step=${current.step ?? "?"}`;
+      deliveryQueue = deliveryQueue.then(async () => {
+        for (const chunk of chunks) {
+          await delivery({ text: chunk }, { kind: "step" });
+        }
+        this.log.info(
+          `delivered step output ${label} (${chunks.length} part(s), ${current.text.length} chars)`
+        );
+      }).catch((error) => {
+        if (deliveryError === void 0) deliveryError = error;
+        this.log.error(
+          `failed to deliver step output ${label}: ${errorMessage3(error)}`
+        );
+      });
+    };
     const stop = this.ctx.on(
       "session/event",
       (session, event) => {
-        if (session === agent.session && Number(event.seq) >= firstSeq) {
-          events.push(event);
+        if (session !== agent.session || Number(event.seq) < firstSeq) return;
+        events.push(event);
+        if (!delivery) return;
+        if (event.type === "turn/start" || event.type === "step/start") {
+          flushPendingStep();
+          activeStep = event.type === "step/start" ? { turn: event.data?.turn, step: event.data?.step } : void 0;
+        } else if (event.type === "assistant/message") {
+          if (!activeStep) return;
+          const text = contentText(event.data?.message?.content);
+          if (!text.trim()) return;
+          pendingStep = {
+            ...activeStep.turn === void 0 ? {} : { turn: activeStep.turn },
+            ...activeStep.step === void 0 ? {} : { step: activeStep.step },
+            text
+          };
+        } else if (event.type === "turn/end") {
+          activeStep = void 0;
         }
       }
     );
@@ -39116,8 +39175,15 @@ ${text}` : text;
         this.deliveries.delete(sessionId);
       }
       if (typeof stop === "function") stop();
+      await deliveryQueue;
     }
-    return events;
+    if (deliveryError !== void 0) throw deliveryError;
+    const finalStep = delivery ? pendingStep : void 0;
+    return {
+      events,
+      deliveredSteps,
+      ...finalStep ? { finalStepText: finalStep.text } : {}
+    };
   }
   finalAnswer(outcome) {
     const kind = outcome.reason?.kind;
@@ -39147,6 +39213,31 @@ ${text}` : text;
     if (outcome.text.trim()) return outcome.text;
     if (kind === "completed") return "\uFF08\u5DF2\u5B8C\u6210\uFF0C\u6CA1\u6709\u6587\u5B57\u8F93\u51FA\u3002\uFF09";
     throw new Error("DSH ended the turn without an assistant result");
+  }
+  /**
+   * Produce the text still owed to the user after any intermediate step
+   * messages were delivered. The last step's text goes through the normal
+   * final-answer rules so power confirmation prompts, error suffixes, and
+   * max-token notices keep their existing behavior.
+   */
+  finalAnswerForTurn(turn, outcome) {
+    if (turn.finalStepText !== void 0) {
+      return this.finalAnswer({
+        text: turn.finalStepText,
+        ...outcome.reason === void 0 ? {} : { reason: outcome.reason }
+      });
+    }
+    if (turn.deliveredSteps === 0) return this.finalAnswer(outcome);
+    const kind = outcome.reason?.kind;
+    if (kind === "error") {
+      const detail = outcome.reason?.error?.message ?? "unknown provider error";
+      this.log.error(
+        `DSH turn failed after delivering earlier step output: ${detail}`
+      );
+      return "\uFF08DSH \u5728\u5904\u7406\u540E\u7EED\u6B65\u9AA4\u65F6\u51FA\u9519\uFF0C\u4EE5\u4E0A\u5185\u5BB9\u53EF\u80FD\u4E0D\u5B8C\u6574\u3002\uFF09";
+    }
+    if (kind === "max-tokens") return "\uFF08DSH \u8F93\u51FA\u8FBE\u5230\u957F\u5EA6\u4E0A\u9650\uFF0C\u672A\u4EA7\u751F\u6587\u5B57\u3002\uFF09";
+    return "";
   }
   async waitForIdle(agent) {
     const subagents = this.ctx.get("subagents");
@@ -39362,7 +39453,7 @@ ${text}` : text;
       "\u4F7F\u7528\u5BF9\u8BDD\u7684\u4E3B\u8981\u8BED\u8A00\u3002",
       ...extra ? [`\u989D\u5916\u8981\u6C42\uFF1A${extra}`] : []
     ].join("\n");
-    const events = await this.executeAgentTurn(
+    const { events } = await this.executeAgentTurn(
       agent,
       [{ type: "text", text: prompt }],
       void 0,
@@ -40159,7 +40250,7 @@ function createChannelRuntime(options) {
         );
         const chunks = chunkText(text);
         if (chunks.length === 0) {
-          log.warn("DSH produced no deliverable text for a WeChat message");
+          log.debug?.("no additional reply text to deliver");
           return;
         }
         for (const chunk of chunks) {

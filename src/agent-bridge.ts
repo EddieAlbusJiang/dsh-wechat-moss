@@ -63,6 +63,21 @@ export interface TurnOutcome {
   reason?: any;
 }
 
+/** Result of one Agent turn, including any intermediate step messages sent. */
+export interface TurnExecution {
+  events: SessionEvent[];
+  /** Text of the last step, held for the normal final-reply path. */
+  finalStepText?: string;
+  /** Number of intermediate step messages delivered through the callback. */
+  deliveredSteps: number;
+}
+
+interface PendingStepOutput {
+  turn?: number;
+  step?: number;
+  text: string;
+}
+
 interface ExportedHistory {
   filePath: string;
   relativePath: string;
@@ -432,8 +447,16 @@ export class AgentBridge {
     );
     if (content.length === 0) throw new Error("the WeChat message has no content");
 
-    const events = await this.executeAgentTurn(agent, content, delivery);
-    const outcome = collectTurnOutcome(events);
+    let turn: TurnExecution;
+    try {
+      turn = await this.executeAgentTurn(agent, content, delivery);
+    } catch (error) {
+      // A failed step delivery ends this turn; do not leave a stale power
+      // confirmation behind for the next message.
+      this.powerConfirmations.cancel(record.sessionId);
+      throw error;
+    }
+    const outcome = collectTurnOutcome(turn.events);
     const pendingPower = this.powerConfirmations.get(record.sessionId);
     if (pendingPower) {
       const kind = outcome.reason?.kind;
@@ -451,7 +474,7 @@ export class AgentBridge {
         return respond(commandReply(pendingPower.prompt));
       }
     }
-    return respond(this.finalAnswer(outcome));
+    return respond(this.finalAnswerForTurn(turn, outcome));
   }
 
   private requestPowerConfirmation(
@@ -487,15 +510,66 @@ export class AgentBridge {
     content: readonly any[],
     delivery?: DeliveryFn,
     sourceKind = "user",
-  ): Promise<SessionEvent[]> {
+  ): Promise<TurnExecution> {
     const firstSeq = Number(agent.session.seq);
     const sessionId = String(agent.session.id);
     const events: SessionEvent[] = [];
+    let activeStep: { turn?: number; step?: number } | undefined;
+    let pendingStep: PendingStepOutput | undefined;
+    let deliveredSteps = 0;
+    let deliveryQueue: Promise<void> = Promise.resolve();
+    let deliveryError: unknown;
+
+    const flushPendingStep = (): void => {
+      if (!pendingStep || !delivery) return;
+      const current = pendingStep;
+      pendingStep = undefined;
+      const chunks = chunkText(current.text);
+      if (chunks.length === 0) return;
+      deliveredSteps += 1;
+      const label = `session=${sessionId} turn=${current.turn ?? "?"} step=${current.step ?? "?"}`;
+      deliveryQueue = deliveryQueue
+        .then(async () => {
+          for (const chunk of chunks) {
+            await delivery({ text: chunk }, { kind: "step" });
+          }
+          this.log.info(
+            `delivered step output ${label} (${chunks.length} part(s), ${current.text.length} chars)`,
+          );
+        })
+        .catch((error) => {
+          if (deliveryError === undefined) deliveryError = error;
+          this.log.error(
+            `failed to deliver step output ${label}: ${errorMessage(error)}`,
+          );
+        });
+    };
+
     const stop = this.ctx.on(
       "session/event",
       (session: any, event: SessionEvent) => {
-        if (session === agent.session && Number(event.seq) >= firstSeq) {
-          events.push(event);
+        if (session !== agent.session || Number(event.seq) < firstSeq) return;
+        events.push(event);
+        if (!delivery) return;
+        if (event.type === "turn/start" || event.type === "step/start") {
+          // A new step (or turn) proves the previous step is not the final
+          // one, so its text can be sent immediately.
+          flushPendingStep();
+          activeStep =
+            event.type === "step/start"
+              ? { turn: event.data?.turn, step: event.data?.step }
+              : undefined;
+        } else if (event.type === "assistant/message") {
+          if (!activeStep) return;
+          const text = contentText(event.data?.message?.content);
+          if (!text.trim()) return;
+          pendingStep = {
+            ...(activeStep.turn === undefined ? {} : { turn: activeStep.turn }),
+            ...(activeStep.step === undefined ? {} : { step: activeStep.step }),
+            text,
+          };
+        } else if (event.type === "turn/end") {
+          activeStep = undefined;
         }
       },
     );
@@ -510,8 +584,17 @@ export class AgentBridge {
         this.deliveries.delete(sessionId);
       }
       if (typeof stop === "function") stop();
+      // Send any queued intermediate steps before the turn can return, even
+      // when the Agent turn itself failed.
+      await deliveryQueue;
     }
-    return events;
+    if (deliveryError !== undefined) throw deliveryError;
+    const finalStep = delivery ? pendingStep : undefined;
+    return {
+      events,
+      deliveredSteps,
+      ...(finalStep ? { finalStepText: finalStep.text } : {}),
+    };
   }
 
   private finalAnswer(outcome: TurnOutcome): string {
@@ -540,6 +623,35 @@ export class AgentBridge {
     if (outcome.text.trim()) return outcome.text;
     if (kind === "completed") return "（已完成，没有文字输出。）";
     throw new Error("DSH ended the turn without an assistant result");
+  }
+
+  /**
+   * Produce the text still owed to the user after any intermediate step
+   * messages were delivered. The last step's text goes through the normal
+   * final-answer rules so power confirmation prompts, error suffixes, and
+   * max-token notices keep their existing behavior.
+   */
+  private finalAnswerForTurn(turn: TurnExecution, outcome: TurnOutcome): string {
+    if (turn.finalStepText !== undefined) {
+      return this.finalAnswer({
+        text: turn.finalStepText,
+        ...(outcome.reason === undefined ? {} : { reason: outcome.reason }),
+      });
+    }
+    if (turn.deliveredSteps === 0) return this.finalAnswer(outcome);
+    const kind = outcome.reason?.kind;
+    if (kind === "error") {
+      const detail = outcome.reason?.error?.message ?? "unknown provider error";
+      this.log.error(
+        `DSH turn failed after delivering earlier step output: ${detail}`,
+      );
+      return "（DSH 在处理后续步骤时出错，以上内容可能不完整。）";
+    }
+    if (kind === "max-tokens") return "（DSH 输出达到长度上限，未产生文字。）";
+    // The last step produced no visible text; earlier steps were already
+    // delivered. Completed, aborted, interrupted, and blocked turns have
+    // nothing further to send.
+    return "";
   }
 
   private async waitForIdle(agent: any): Promise<void> {
@@ -801,7 +913,7 @@ export class AgentBridge {
       "使用对话的主要语言。",
       ...(extra ? [`额外要求：${extra}`] : []),
     ].join("\n");
-    const events = await this.executeAgentTurn(
+    const { events } = await this.executeAgentTurn(
       agent,
       [{ type: "text", text: prompt }],
       undefined,

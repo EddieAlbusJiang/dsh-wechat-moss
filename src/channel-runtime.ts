@@ -168,7 +168,10 @@ export function createChannelRuntime(options: RuntimeOptions): AnyContext {
         );
         const chunks = chunkText(text);
         if (chunks.length === 0) {
-          log.warn("DSH produced no deliverable text for a WeChat message");
+          // Multi-step Agent turns deliver their intermediate outputs directly
+          // through the callback above; an empty return means there is no
+          // additional final reply to send.
+          log.debug?.("no additional reply text to deliver");
           return;
         }
         for (const chunk of chunks) {
