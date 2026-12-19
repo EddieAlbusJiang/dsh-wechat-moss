@@ -1,5 +1,6 @@
 node_modules/
 .npm-cache/
 .test-dist/
+tests/
 *.log
 .DS_Store
